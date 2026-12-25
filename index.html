@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Circular motion lab</title>
+<meta name="claude:search" content="An interactive physics lab on circular motion for phones and computers. Students time a ball moving in a circle with a stopwatch, then work out rpm, period, frequency, angular frequency, speed and velocity direction. Wrong answers get an explanation of the likely mistake. It ends with a completion certificate. Blue stage with a yellow ball.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23143f9e'/%3E%3Ccircle cx='16' cy='16' r='9' fill='none' stroke='white' stroke-width='2'/%3E%3Ccircle cx='23' cy='10' r='4.5' fill='%23ffc917'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;700&display=swap">
+<style>
+:root{color-scheme:light;--blue:#143f9e;--deep:#0c2a6e;--sun:#ffc917;--ink:#0d1b3e;--soft:#4a5676;--line:#c5cfe6;--ok:#08704a;--okbg:#dcf5e9;--try:#fff1c4}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#fff;color:var(--ink);font:400 17px/1.55 Lexend,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(26px,5vw,38px);line-height:1.1;font-weight:700}h2{font-size:20px;line-height:1.25}
+button,input{font:inherit;color:inherit}
+button{min-height:48px;padding:8px 18px;border:2px solid var(--blue);border-radius:10px;background:#fff;color:var(--blue);font-weight:500;cursor:pointer;touch-action:manipulation}
+button.main{background:var(--sun);border-color:var(--sun);color:var(--ink);font-weight:700}
+button:disabled{opacity:.4;cursor:default}
+:focus-visible{outline:3px solid #e0461f;outline-offset:2px}
+input{width:100%;height:52px;border:2px solid #7b89ad;border-radius:8px;padding:0 12px;font-size:20px;background:#fff}
+label{display:block;font-size:15px;font-weight:500}
+[hidden]{display:none!important}
+.fr{display:inline-block;text-align:center;vertical-align:middle;line-height:1.25;margin:0 3px}.fr>i{font-style:normal;display:block;padding:0 6px}.fr>i:first-child{border-bottom:2px solid}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+
+<style>
+#bar{background:var(--sun);display:flex;align-items:center;gap:12px;padding:8px 16px;min-height:56px}
+#bar b{flex:1;line-height:1.2}#bar small{display:block;font-weight:400;font-size:13px}
+#nav{display:flex;gap:4px;padding:8px 12px;background:var(--deep)}
+#nav button{flex:1;padding:0;min-height:44px;border:0;border-radius:6px;background:#ffffff1f;color:#fff;font-size:16px}
+#nav button.done{background:#9be3c3;color:#06402a}#nav button[data-k="8"]{flex:0 0 auto;padding:0 8px;font-size:15px}#nav button.on{background:#fff;color:var(--deep);font-weight:700}
+</style>
+<header id="bar"><b>Circular motion lab<small id="who">AGMC2263 Mechanics: Dynamics, Lab 5</small></b><button id="switch" hidden>Change student</button></header>
+<nav id="nav" aria-label="Lab parts" hidden></nav>
+
+<style>
+#welcome{background:var(--blue);color:#fff}
+#welcome>div{max-width:1120px;margin:auto;padding:28px 16px 40px;display:grid;gap:24px;grid-template-columns:minmax(0,1fr)}
+#welcome h1{font-size:clamp(34px,7vw,52px)}#welcome p{max-width:56ch;margin-top:12px}
+#hero{width:100%;height:min(62vw,420px);display:block}
+#join{background:#fff;color:var(--ink);border-radius:14px;padding:20px;display:grid;gap:14px;margin-top:20px}
+#join small,#join p{font-size:15px;color:var(--soft);margin:0;font-weight:400}
+@media(min-width:820px){#welcome>div{grid-template-columns:1fr 1fr;align-items:center;min-height:calc(100vh - 60px)}#hero{height:480px}}
+</style>
+<main id="welcome" hidden><div>
+<div><h1>Time a ball going round in a circle</h1>
+<p>You have a stopwatch and eight short parts. A wrong answer costs you nothing. The lab tells you what probably went wrong and you try again.</p>
+<form id="join" autocomplete="off">
+<label>Your name<input id="name" maxlength="60" required></label>
+<label>Student ID<input id="sid" maxlength="24" required autocapitalize="characters" spellcheck="false"></label>
+<p id="joinmsg">Your ID sets your numbers. Your friend will have different ones. Progress is saved on this device only.</p>
+<button class="main">Start the lab</button></form></div>
+<canvas id="hero" aria-hidden="true"></canvas>
+</div></main>
+
+<style>
+#lab{max-width:1180px;margin:auto;display:grid;grid-template-columns:minmax(0,1fr)}
+#goal{padding:16px 16px 14px}#goal p{margin-top:6px;max-width:62ch}
+#stage{background:var(--blue);color:#fff}
+#sim{display:block;width:100%;height:clamp(250px,40vh,400px)}
+#watch{display:flex;align-items:center;gap:12px;padding:10px 16px;background:var(--deep)}
+#clock{flex:1;font-size:36px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.1;white-space:nowrap}#clock small{font-size:18px;font-weight:400}
+#go{min-width:138px;min-height:56px;font-size:18px}
+#fine{display:flex;gap:8px;padding:0 16px 12px;background:var(--deep)}
+#fine button{flex:1;padding:6px;background:transparent;color:#fff;border-color:#8ea6dd;font-size:15px;line-height:1.2}
+#fine button[aria-pressed=true]{background:#fff;color:var(--deep)}
+#note{padding:0 16px 12px;background:var(--deep);font-size:15px;color:#dbe5ff}
+#work{padding:20px 16px 48px;display:grid;gap:16px;align-content:start}
+#work ol{margin:0;padding-left:1.3em}#work li{margin:4px 0}
+#form{display:grid;gap:14px}.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px;align-items:end}
+.ans{position:relative}.ans span{position:absolute;right:14px;bottom:13px;color:var(--soft);font-size:17px}.ans input{border-color:var(--blue);border-width:3px;padding-right:72px}
+#say{border-radius:12px;padding:16px;background:var(--try);display:grid;gap:10px}#say.ok{background:var(--okbg)}#say h2{font-size:19px}#say.ok h2{color:var(--ok)}
+details{border-top:2px solid var(--line);padding-top:10px}summary{cursor:pointer;font-weight:500;min-height:44px;display:flex;align-items:center}summary::before{content:"+";font-weight:700;margin-right:10px;color:var(--blue)}details[open] summary::before{content:"\2212"}
+@media(min-width:900px){#lab{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);grid-template-rows:auto 1fr;column-gap:28px;padding:20px 16px}#goal{grid-column:2;padding:0}#stage{grid-column:1;grid-row:1/3;align-self:start;position:sticky;top:16px;border-radius:14px;overflow:hidden}#sim{height:min(52vh,560px)}#work{grid-column:2;padding:16px 0 40px}}
+</style>
+<main id="lab" hidden>
+<section id="goal"><h1 id="title"></h1><p id="idea"></p></section>
+<section id="stage" aria-label="Simulation">
+<canvas id="sim" role="img"></canvas>
+<div id="watch"><div id="clock" role="timer"></div><button id="go" class="main">Start timing</button></div>
+<div id="fine"><button id="back">Back a little</button><button id="fwd">Forward a little</button><button id="cont">Carry on</button><button id="slow" aria-pressed="false">Slow view</button></div>
+<p id="note"></p>
+</section>
+<section id="work"><div id="steps"></div>
+<form id="form" autocomplete="off"></form>
+<div id="say" role="status" hidden></div>
+<details id="more"><summary>Help me understand this idea</summary><div id="theory"></div></details></section>
+</main>
+
+<style>
+#end{max-width:900px;margin:auto;padding:24px 16px 48px;display:grid;gap:18px}
+#cert{border:4px solid var(--blue);border-radius:14px;overflow:hidden}
+#cert header{background:var(--blue);color:#fff;padding:20px}#cert header p{margin-top:4px}
+table{width:100%;border-collapse:collapse;font-size:15px}th,td{text-align:left;padding:10px 8px;border-top:1px solid var(--line);vertical-align:top}thead th{border:0;color:var(--soft);font-weight:500}th:first-child,td:first-child{padding-left:16px}
+#pic{width:100%;border:1px solid var(--line)}.acts{display:flex;flex-wrap:wrap;gap:10px}.acts a{display:inline-flex;align-items:center;min-height:48px;color:var(--blue);font-weight:500}
+@media(max-width:600px){table{font-size:14px}}
+</style>
+<main id="end" hidden>
+<div><h1 id="endh"></h1><p id="endp" style="margin-top:8px"></p></div>
+<section id="cert"><header><h2>Circular motion lab: completion certificate</h2><p id="cwho"></p><p id="cwhen"></p></header>
+<table><thead><tr><th>Part</th><th>Your readings</th><th>Your answer</th><th>Result</th></tr></thead><tbody id="rows"></tbody></table></section>
+<div class="acts"><button id="save" class="main">Make certificate picture</button><button id="again">Practise with new numbers</button></div>
+<div id="picbox" hidden><p>On a phone, press and hold the picture to save it. A screenshot also works.</p><a id="dl" download="Lab5 certificate.png" hidden>Download the picture</a><img id="pic" alt="Completion certificate"></div>
+</main>
+
+<script>{
+/* Question generator. The same student ID always gives the same numbers.
+   The Teacher Answer Key uses an identical copy of this block. Change both together. */
+const cleanId=s=>String(s).toUpperCase().replace(/[^A-Z0-9]/g,'');
+function rng(text){let h=2166136261;for(const c of text){h^=c.charCodeAt(0);h=Math.imul(h,16777619)}
+  return()=>{h=h+0x6D2B79F5|0;let t=Math.imul(h^h>>>15,1|h);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function makeCases(id){
+  const r=rng('AGMC2263-LAB5-'+cleanId(id));for(let i=0;i<5;i++)r();
+  const int=(a,b)=>a+Math.floor(r()*(b-a+1)),dir=()=>r()<.5?1:-1,start=()=>r()*2*Math.PI;
+  const rpm=int(16,40),T1=int(80,170)/50,f2=int(8,24);let f3=int(8,24);if(f3===f2)f3=f3>16?f3-5:f3+5;
+  const f4=int(120,290)/100,T5=int(350,850)/1000,r6=int(3,6)/2,T6=int(90,170)/50;
+  const T7=int(100,180)/50,d7=dir(),k7=int(1,3);
+  const names=d7>0?['left','down','right','up']:['right','down','left','up'];
+  return[
+    {key:'rpm',T:60/rpm,ans:rpm,unit:'rpm',dir:dir(),a0:start()},
+    {key:'period',T:T1,ans:T1,unit:'s',dir:dir(),a0:start()},
+    {key:'freq',T:1/f2,ans:f2,unit:'Hz',dir:dir(),a0:start(),fast:1},
+    {key:'omega',T:1/f3,ans:2*Math.PI*f3,unit:'rad/s',dir:dir(),a0:start(),fast:1},
+    {key:'t_from_f',T:1/f4,given:f4,ans:1/f4,unit:'s',dir:dir(),a0:start()},
+    {key:'f_from_t',T:T5,given:T5,ans:1/T5,unit:'Hz',dir:dir(),a0:start()},
+    {key:'speed',T:T6,r:r6,ans:2*Math.PI*r6/T6,unit:'m/s',dir:dir(),a0:start()},
+    {key:'velocity',T:T7,k:k7,want:names[k7],names,ans:k7*T7/4,unit:'s',dir:d7,a0:Math.PI/2}];
+}
+const TOPICS=['RPM','Period','Frequency','Angular frequency','Period from frequency','Frequency from period','Speed','Velocity direction'];
+const sf=(x,n=3)=>{if(!isFinite(x))return'?';const d=Math.max(0,n-1-Math.floor(Math.log10(Math.abs(x)||1)));return x.toFixed(Math.min(d,6))};
+
+const $=i=>document.getElementById(i),TAU=2*Math.PI,KEY='circular-lab-5';
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const frac=(a,b)=>`<span class="fr"><i>${a}</i><i>${b}</i></span>`;
+const near=(a,b,t=.05)=>Math.abs(a-b)<=t*Math.abs(b);
+const num=s=>{const v=parseFloat(String(s).trim().replace(',','.'));return isFinite(v)?v:NaN};
+let mem={};
+const load=()=>{try{return JSON.parse(localStorage.getItem(KEY))||mem}catch{return mem}};
+const store=()=>{mem={current:S&&S.key,runs:{...load().runs,...(S?{[S.key]:S}:{})}};try{localStorage.setItem(KEY,JSON.stringify(mem))}catch{}};
+let S=null,cases=[],c=null,i=0;
+
+/* ---- What each part says ---- */
+const MARK='Press Start timing. A white line marks where the ball was at that moment.';
+const five=['Press <b>Start timing</b> and begin counting from zero.','Add one each time the ball returns to the white line. Count <b>5 turns</b>.','Press <b>Stop</b>. Use Forward or Back to line the ball up exactly.'];
+const PARTS=[
+{t:'Find the rpm',idea:'RPM is the number of full turns the ball makes in one minute.',steps:five,ask:'Revolutions per minute',
+ calc:(n,t)=>n/t*60,
+ hint:['You know the turns and the seconds. First find turns in one second. Then find turns in 60 seconds.',`rpm = ${frac('turns','time')} × 60`],
+ solve:c=>`The ball takes ${sf(c.T)} s for one turn. Five turns take ${sf(5*c.T)} s. rpm = ${frac('5',sf(5*c.T))} × 60 = <b>${c.ans} rpm</b>`,
+ why:'You scaled a short measurement up to one full minute.',
+ th:'Suppose a ball makes 4 turns in 10 s. In 60 s it has six times as long. It makes 6 × 4 = 24 turns. The speed is 24 rpm.',
+ bad:(c,n,t)=>[[n/t,'You found turns per <b>second</b>. A minute has 60 seconds.'],[t/n,'You found the seconds for one turn. Turn the fraction over, then multiply by 60.'],[60*t/n,'Your fraction is upside down. Divide turns by time.'],[60/t,'You divided 60 by the total time. Remember to multiply by the turns you counted.']]},
+{t:'Find the period',idea:'The period is the time for one full turn. The symbol is τ and the unit is seconds.',steps:five,ask:'Period, τ',
+ calc:(n,t)=>t/n,
+ hint:['You timed several turns together. Share that time equally between the turns.',`τ = ${frac('time','turns')}`],
+ solve:c=>`Five turns take ${sf(5*c.T)} s. τ = ${frac(sf(5*c.T),'5')} = <b>${sf(c.ans)} s</b>`,
+ why:'Timing 5 turns is better than timing one. Any slip of your finger is shared between 5 turns.',
+ th:'Suppose 5 turns take 15 s. Each turn takes 15 ÷ 5 = 3 s. The period is 3 s.',
+ bad:(c,n,t)=>[[t,'That is the time for all your turns. The period is the time for <b>one</b> turn.'],[n/t,'You found turns per second. The period is seconds per turn. Turn the fraction over.'],[60*n/t,'That is the rpm. The period is the time for one turn.']]},
+{t:'Find the frequency',idea:'Frequency is the number of full turns in one second. The unit is hertz (Hz).',steps:five,ask:'Frequency, f',
+ calc:(n,t)=>n/t,
+ hint:['The question is how many turns fit in one second. Your time is less than one second. Expect an answer bigger than your count.',`f = ${frac('turns','time')}`],
+ solve:c=>`Five turns take ${sf(5*c.T)} s. f = ${frac('5',sf(5*c.T))} = <b>${c.ans} Hz</b>`,
+ why:'A very short period gives a high frequency.',
+ th:'Suppose a ball makes 5 turns in 0.5 s. In 1 s it makes twice as many. The frequency is 5 ÷ 0.5 = 10 Hz.',
+ bad:(c,n,t)=>[[t/n,'You found the period, the time for one turn. Frequency is one divided by the period.'],[1/t,'You used 1 ÷ total time. You timed more than one turn. Use the number of turns on top.'],[60*n/t,'That is the rpm. For hertz you need turns per second, without the × 60.'],[TAU*n/t,'That is the angular frequency. Leave out the 2π here.']]},
+{t:'Find the angular frequency',idea:'Angular frequency tells you how many radians the ball sweeps in one second. One full turn is 2π radians.',steps:five,ask:'Angular frequency, ω',
+ calc:(n,t)=>TAU*n/t,
+ hint:['Find the frequency first, as in Part 3. Then change turns into radians.',`ω = 2πf = 2π × ${frac('turns','time')}`],
+ solve:c=>`f = ${frac('5',sf(5*c.T))} = ${sf(1/c.T)} Hz. ω = 2π × ${sf(1/c.T)} = <b>${sf(c.ans)} rad/s</b>`,
+ why:'Every turn is worth 2π radians, about 6.28. That is why ω is about 6.28 times f.',
+ th:'Suppose f = 10 Hz. The ball makes 10 turns each second. Each turn is 2π radians. ω = 2π × 10 = 62.8 rad/s.',
+ bad:(c,n,t)=>[[n/t,'That is the frequency in Hz. You are one step away. Multiply by 2π.'],[Math.PI*n/t,'You multiplied by π. A full turn is <b>2π</b> radians.'],[360*n/t,'That is in degrees per second. Use 2π in place of 360.'],[TAU*t/n,'You multiplied 2π by the period. Use the frequency.'],[TAU/t,'You used one turn only. Include the number of turns you counted.'],[t/n,'That is the period. Find f = 1 ÷ τ, then multiply by 2π.']]},
+{t:'Period from frequency',idea:c=>`The ball has a frequency of <b>${c.given.toFixed(2)} Hz</b>. Find the period.`,given:1,ask:'Period, τ',steps:[],
+ hint:['Think of the ball. It makes more than one turn each second. One turn must take less than 1 s.',`τ = ${frac('1','f')}`],
+ solve:c=>`τ = ${frac('1',c.given.toFixed(2))} = <b>${sf(c.ans)} s</b>`,
+ why:'Higher frequency means less time for each turn.',
+ th:'Suppose f = 2 Hz. Two turns share one second. Each turn takes 1 ÷ 2 = 0.5 s.',
+ bad:c=>[[c.given,'That is the frequency itself. You need the seconds for one turn.'],[TAU*c.given,'That is the angular frequency. For the period use 1 ÷ f.'],[60*c.given,'That is the rpm. For the period use 1 ÷ f.'],[60/c.given,'No need for 60 here. Hertz already uses seconds.']]},
+{t:'Frequency from period',idea:c=>`The ball has a period of <b>${c.given.toFixed(3)} s</b>. Find the frequency.`,given:1,ask:'Frequency, f',steps:[],
+ hint:['One turn takes less than 1 s. More than one turn fits in each second.',`f = ${frac('1','τ')}`],
+ solve:c=>`f = ${frac('1',c.given.toFixed(3))} = <b>${sf(c.ans)} Hz</b>`,
+ why:'Period and frequency are reciprocals. When one goes up, the other goes down.',
+ th:'Suppose τ = 0.25 s. Four of those fit in one second. f = 1 ÷ 0.25 = 4 Hz.',
+ bad:c=>[[c.given,'That is the period itself. You need the number of turns in one second.'],[60/c.given,'That is the rpm. Leave out the 60 for hertz.'],[TAU/c.given,'That is the angular frequency. Leave out the 2π.']]},
+{t:'Find the speed',idea:'Speed is distance divided by time. In one turn the ball travels one circumference.',radius:1,ask:'Speed, v',
+ steps:['Read the <b>radius</b> from the grid. Measure from the centre to the ball path.',...five],
+ calc:(n,t,r)=>TAU*r*n/t,
+ hint:['Find how far the ball travels in one turn. Then divide by the time for one turn.',`v = ${frac('2πr','τ')} where τ = ${frac('time','turns')}`],
+ solve:c=>`Radius r = ${c.r} m and period τ = ${sf(c.T)} s. v = ${frac('2π × '+c.r,sf(c.T))} = <b>${sf(c.ans)} m/s</b>`,
+ why:'A bigger circle at the same period means a faster ball. It has further to go in the same time.',
+ th:'Suppose r = 2 m and τ = 4 s. One turn is 2π × 2 = 12.6 m. The speed is 12.6 ÷ 4 = 3.14 m/s.',
+ bad:(c,n,t,r)=>[[r*n/t,'You divided the radius by the period. The ball travels the whole circumference, 2πr.'],[Math.PI*r*n/t,'You used πr. The circumference is <b>2πr</b>.'],[2*TAU*r*n/t,'Your answer is exactly double. You may have used the diameter in place of the radius.'],[TAU*r/t,'You counted one turn only. Include all the turns in the distance.'],[TAU*r,'That is the distance for one turn. Now divide by the period.'],[Math.PI*r*r*n/t,'You used the area πr². The path length is the circumference, 2πr.'],[n/t,'That is the frequency. Multiply it by the circumference 2πr.']]},
+{t:'Find the direction of velocity',idea:c=>`Velocity has a direction. It always points along the path, at 90° to the radius. Find the <b>first time</b> the velocity points <b>${c.want}</b>.`,dirq:1,ask:'First time',
+ steps:['The ball waits at the top of the circle.','Press <b>Start timing</b>. Watch which way the ball is heading.',c=>`Press <b>Stop</b> when it is heading straight <b>${c.want}</b>. Fine tune with Forward or Back.`],
+ hint:['Do not look at where the ball is. Look at where it is <b>going</b>. The green arrow now shows the velocity.','The velocity points straight along an axis only when the ball crosses an axis. That happens every quarter turn.'],
+ solve:c=>`The ball starts at the top heading ${c.names[0]}. After ${['','one quarter turn','half a turn','three quarters of a turn'][c.k]} it heads ${c.want}. t = ${c.k==2?frac('1','2'):frac(c.k,'4')} × ${sf(c.T)} = <b>${sf(c.ans)} s</b>`,
+ why:'The speed never changed. The direction changed all the time. That means the velocity was changing too.',
+ th:'Imagine the string is cut. The ball flies off in a straight line. That line is the direction of the velocity at that moment.',
+ bad:()=>[]}];
+
+/* ---- Marking ---- */
+function mark(p,c,n,t,r,a){
+  if(p.dirq){const d=a/c.T-c.k/4;
+    if(Math.abs(d)<=.06)return{ok:1};
+    if(d>.5&&Math.abs(d-Math.round(d))<=.06)return{h:'Right direction, later turn',m:'The velocity does point that way at your time. The question asks for the <b>first</b> time. Reset and catch it on the first turn.'};
+    const q=Math.round(a/c.T*4),s=Math.abs(a/c.T*4-q)<.24&&a>0;
+    return{h:'Check the direction',m:s?`At ${sf(a)} s the ball is heading <b>${c.names[q%4]}</b>. You want <b>${c.want}</b>.`:`At ${sf(a)} s the ball is heading at a slant. You want straight <b>${c.want}</b>.`}}
+  if(near(a,c.ans,p.given?.02:.05))return{ok:1};
+  if(p.given){for(const[v,m]of p.bad(c))if(near(a,v,.02))return{h:'Good start',m};
+    return near(a,c.ans,.12)?{h:'Very close',m:'Your method looks right. Keep at least 3 significant figures.'}:{h:'Not yet',m:'Check your calculator entry, then use the hint below.'}}
+  if(p.radius&&!near(r,c.r,.06))return{h:'Check the radius',m:near(r,2*c.r,.06)?'You read the <b>diameter</b>. The radius goes from the centre to the path, half as far.':'Each small square is 0.5 m wide. Count from the centre to the ball path along an axis.'};
+  const Tm=t/n;
+  if(!near(Tm,c.T,.1)){for(const k of[n-1,n+1])if(k>0&&near(t/k,c.T,.035))return{h:'Check your count',m:`Your time fits <b>${k} turns</b>, not ${n}. Count zero when you press Start. Count one when the ball first comes back.`};
+    return{h:'Check your timing',m:'The time and the number of turns do not match this ball. Time it again. Stop when the ball is on the white line.'}}
+  if(near(a,p.calc(n,t,r),.025))return{ok:1,loose:1};
+  for(const[v,m]of p.bad(c,n,t,r))if(near(a,v,.03))return{h:'Your readings are good',m};
+  return near(a,c.ans,.15)?{h:'Very close',m:'Your readings are good. Check your rounding and keep at least 3 significant figures.'}:{h:'Your readings are good',m:'The timing is right. Only the calculation needs another look.'}}
+
+/* ---- Simulation ---- */
+const sim={t:0,mode:'run',slow:false,mark:0};
+const rate=()=>(c.fast?c.T/2.6:1)*(sim.slow?.5:1);
+const dec=()=>c.fast?3:2;
+let free=0;            // time the ball has moved before the stopwatch started
+const angle=()=>c.a0+c.dir*TAU*(free+sim.t)/c.T;
+function fit(cv){const w=cv.clientWidth,h=cv.clientHeight,d=Math.min(devicePixelRatio||1,3);if(cv.width!==Math.round(w*d)||cv.height!==Math.round(h*d)){cv.width=Math.round(w*d);cv.height=Math.round(h*d)}const x=cv.getContext('2d');x.setTransform(d,0,0,d,0,0);x.clearRect(0,0,w,h);return[x,w,h]}
+function arrow(x,a,b,ux,uy,L,col){x.strokeStyle=x.fillStyle=col;x.lineWidth=5;x.beginPath();x.moveTo(a,b);x.lineTo(a+ux*L,b+uy*L);x.stroke();x.beginPath();x.moveTo(a+ux*(L+13),b+uy*(L+13));x.lineTo(a+ux*L-uy*9,b+uy*L+ux*9);x.lineTo(a+ux*L+uy*9,b+uy*L-ux*9);x.fill()}
+function scene(cv,o){const[x,w,h]=fit(cv);if(!w)return;
+  const cx=w/2,cy=h/2,u=(h/2-14)/3.5,R=(o.r||2.6)*u;
+  x.lineWidth=1;x.strokeStyle='#ffffff2b';x.beginPath();
+  for(let k=-Math.ceil(cx/u*2);k<=cx/u*2;k++){x.moveTo(cx+k*u/2,0);x.lineTo(cx+k*u/2,h)}
+  for(let k=-8;k<=8;k++){x.moveTo(0,cy+k*u/2);x.lineTo(w,cy+k*u/2)}x.stroke();
+  x.strokeStyle='#ffffff80';x.lineWidth=1.5;x.beginPath();x.moveTo(cx,0);x.lineTo(cx,h);x.moveTo(0,cy);x.lineTo(w,cy);x.stroke();
+  x.font='500 14px Lexend,sans-serif';x.fillStyle='#fff';x.textAlign='center';
+  if(o.scale){for(const k of[-3,-2,-1,1,2,3]){x.fillText(k,cx+k*u,cy+19);x.textAlign='left';x.fillText(k,cx+6,cy-k*u+5);x.textAlign='center'}x.textAlign='right';x.fillText('metres',w-8,cy-8)}
+  if(o.axes){x.textAlign='left';x.fillText('+y',cx+8,16);x.fillText('+x',w-26,cy-8)}
+  x.strokeStyle='#ffffffb0';x.setLineDash([5,6]);x.lineWidth=2;x.beginPath();x.arc(cx,cy,R,0,TAU);x.stroke();x.setLineDash([]);
+  if(o.mark!=null){const a=o.mark,p=R+16;x.strokeStyle='#fff';x.lineWidth=4;x.beginPath();x.moveTo(cx+Math.cos(a)*(R-20),cy-Math.sin(a)*(R-20));x.lineTo(cx+Math.cos(a)*p,cy-Math.sin(a)*p);x.stroke()}
+  const bx=cx+Math.cos(o.a)*R,by=cy-Math.sin(o.a)*R;
+  x.strokeStyle='#ffc917';x.lineWidth=2.5;x.beginPath();x.moveTo(cx,cy);x.lineTo(bx,by);x.stroke();
+  x.fillStyle='#fff';x.beginPath();x.arc(cx,cy,5,0,TAU);x.fill();
+  if(o.dir)arrow(x,bx,by,-Math.sin(o.a)*o.dir,-Math.cos(o.a)*o.dir,46,'#7dffc4');
+  x.fillStyle='#ffc917';x.beginPath();x.arc(bx,by,12,0,TAU);x.fill();x.strokeStyle='#0c2a6e';x.lineWidth=1.5;x.beginPath();x.moveTo(bx-6,by);x.lineTo(bx+6,by);x.moveTo(bx,by-6);x.lineTo(bx,by+6);x.stroke();
+  if(o.count!=null){x.font='700 16px Lexend,sans-serif';x.textAlign='left';x.fillStyle='#7dffc4';x.fillText('Turns: '+o.count,12,24)}}
+let last=0,heroA=0;
+function frame(now){const dt=Math.min((now-last)/1000,.1);last=now;
+  if(!$('welcome').hidden){heroA+=dt*1.6;const a=heroA;scene($('hero'),{a,r:3,dir:1})}
+  else if(!$('lab').hidden&&c){const p=PARTS[i];
+    if(sim.mode==='run'&&!p.dirq)free=(free+dt*rate())%c.T;
+    if(sim.mode==='time')sim.t+=dt*rate();
+    draw()}
+  requestAnimationFrame(frame)}
+function draw(){const p=PARTS[i],R=S.res[i],help=R.tries>=(p.dirq?1:2)||R.done;
+  scene($('sim'),{a:angle(),r:c.r,scale:p.radius,axes:p.dirq,mark:sim.mode!=='run'&&!p.given?sim.mark:null,dir:p.dirq&&help?c.dir:0,count:help&&!p.dirq&&!p.given&&sim.mode!=='run'?Math.floor(sim.t/c.T+.012):null});
+  if(!p.given)$('clock').firstChild.data=sim.t.toFixed(dec())}
+function setMode(m){sim.mode=m;const st=m==='stop',p=PARTS[i];
+  $('go').textContent=m==='run'?'Start timing':m==='time'?'Stop':'Reset';
+  for(const k of['back','fwd','cont'])$(k).disabled=!st;
+  if(st&&!S.res[i].done){const f=$('f_t')||(p.dirq&&$('f_a'));if(f){f.value=sim.t.toFixed(dec());draft()}}}
+$('go').onclick=()=>{if(sim.mode==='run'){sim.t=0;sim.mark=angle();setMode('time')}else if(sim.mode==='time')setMode('stop');else{if(!PARTS[i].dirq)free=(free+sim.t)%c.T;sim.t=0;setMode('run')}};
+const nudge=k=>{sim.t=Math.max(0,sim.t+k*(c.fast?c.T/2.6:1)*.02);setMode('stop')};
+$('back').onclick=()=>nudge(-1);$('fwd').onclick=()=>nudge(1);$('cont').onclick=()=>setMode('time');
+$('slow').onclick=()=>{sim.slow=!sim.slow;$('slow').setAttribute('aria-pressed',sim.slow)};
+
+/* ---- Screens ---- */
+const show=id=>{for(const k of['welcome','lab','end'])$(k).hidden=k!==id;$('nav').hidden=$('switch').hidden=id==='welcome';scrollTo(0,0)};
+const txt=f=>typeof f==='function'?f(c):f;
+function nav(){const all=S.res.every(r=>r.done);
+  $('nav').innerHTML=S.res.map((r,k)=>`<button data-k="${k}" class="${r.done?'done':''} ${k===i&&!$('lab').hidden?'on':''}" aria-label="Part ${k+1}, ${TOPICS[k]}${r.done?', done':''}">${k+1}</button>`).join('')+(all?`<button data-k="8" class="${$('lab').hidden?'on':''}">Finish</button>`:'')}
+$('nav').onclick=e=>{const b=e.target.closest('button');if(b)open(+b.dataset.k)};
+function open(k){if(k>7)return finish();i=S.at=k;c=cases[k];const p=PARTS[k],R=S.res[k];show('lab');
+  Object.assign(sim,{t:0,slow:false});free=0;$('slow').setAttribute('aria-pressed',false);
+  $('title').textContent=`Part ${k+1}. ${p.t}`;$('idea').innerHTML=txt(p.idea);
+  $('sim').setAttribute('aria-label','A ball moving in a circle');
+  $('clock').innerHTML='0.00<small> s</small>';$('watch').hidden=$('fine').hidden=!!p.given;
+  $('note').hidden=false;$('note').innerHTML=p.given?'This is the real motion. Watch how quickly it goes round.':p.dirq?'The ball starts on the +y axis.':c.fast?`Slow motion, about ${Math.round(2.6/c.T)} times slower than real life. The stopwatch is slowed by the same amount. Its reading is the <b>real</b> time.`:MARK;
+  $('note').style.paddingTop=p.given?'12px':'';
+  $('steps').innerHTML=p.steps.length?'<h2>What to do</h2><ol>'+p.steps.map(s=>`<li>${txt(s)}</li>`).join('')+'</ol>':'';
+  const f=(id,l,m='decimal')=>`<label>${l}<input id="${id}" inputmode="${m}" value="${esc(R[id]||'')}" ${R.done?'readonly':''}></label>`;
+  $('form').innerHTML=(p.calc?`<div class="row">${p.radius?f('f_r','Radius (m)'):''}${f('f_n','Turns counted','numeric')}${f('f_t','Time (s)')}</div>`:'')+
+    `<label class="ans">${p.ask}<input id="f_a" inputmode="decimal" value="${esc(R.f_a||'')}" ${R.done?'readonly':''}><span>${c.unit}</span></label>`+(R.done?'':'<button class="main">Check my answer</button>');
+  $('theory').innerHTML=`<p>${p.th}</p>`;$('more').open=false;
+  setMode('run');feedback();nav();store()}
+const draft=()=>{for(const e of $('form').querySelectorAll('input'))S.res[i][e.id]=e.value;store()};
+$('form').oninput=draft;
+$('form').onsubmit=e=>{e.preventDefault();const p=PARTS[i],R=S.res[i];if(R.done)return;draft();
+  const v=k=>$(k)?num($(k).value):1,n=v('f_n'),t=v('f_t'),r=v('f_r'),a=v('f_a');
+  const empty=[...$('form').querySelectorAll('input')].find(x=>!(num(x.value)>0));
+  if(empty){R.fb={h:'Fill in every box',m:'Each box needs a number bigger than zero. This does not count as a try.'};feedback();empty.focus();return}
+  document.activeElement.blur();
+  R.tries++;const m=mark(p,c,n,t,r,a);
+  if(m.ok){R.done=true;R.loose=m.loose;R.fb=null;finishPart()}else{R.fb=m;feedback()}store()};
+function finishPart(){if(S.res.every(r=>r.done)&&!S.end)S.end=Date.now();const at=i;const fr=[free,sim.t,sim.mode];open(at);[free,sim.t]=fr;setMode(fr[2]);$('say').scrollIntoView({block:'center'})}
+function feedback(){const p=PARTS[i],R=S.res[i],b=$('say');b.hidden=!R.done&&!R.fb;b.className=R.done&&!R.guided?'ok':'';if(b.hidden)return;
+  if(R.done){const nx=S.res.findIndex(r=>!r.done);
+    b.innerHTML=(R.guided?'<h2>Here is how it works</h2>':'<h2>'+(R.tries===1?'Correct, first try':'Correct. You worked it out')+'</h2>')+(R.loose?'<p>Your calculation is right for your readings. More turns or finer lining up will bring you even closer.</p>':'')+
+      `<p>${p.solve(c)}</p><p>${p.why}</p><button type="button" class="main" id="next">${nx<0?'See my certificate':'Go to Part '+(nx+1)}</button>`;
+    $('next').onclick=()=>open(nx<0?8:nx);return}
+  const h=R.tries?p.hint.slice(0,R.tries):[];
+  b.innerHTML=`<h2>${R.fb.h}</h2><p>${R.fb.m}</p>`+h.map((s,k)=>`<p><b>Hint ${k+1}.</b> ${s}</p>`).join('')+(R.tries>=2&&p.calc?'<p>The stage now counts the turns for you.</p>':'')+(R.tries>=3?'<button type="button" id="sol">Show me the solution</button>':'');
+  if($('sol'))$('sol').onclick=()=>{R.done=R.guided=true;finishPart();store()};
+  b.scrollIntoView({block:'nearest'})}
+const result=R=>R.guided?'Solved with help':R.tries===1?'First try':R.tries+' tries';
+const reads=(R,k)=>[R.f_r&&PARTS[k].radius&&`r = ${R.f_r} m`,PARTS[k].calc&&R.f_n&&`${R.f_n} turns`,PARTS[k].calc&&R.f_t&&`${R.f_t} s`,PARTS[k].given&&`Given ${cases[k].given} ${k===4?'Hz':'s'}`,PARTS[k].dirq&&`Velocity ${cases[k].want}`].filter(Boolean).join(', ');
+const given=(R,k)=>R.guided?'Shown: '+sf(cases[k].ans)+' '+cases[k].unit:R.f_a+' '+cases[k].unit;
+const when=()=>`Completed ${new Date(S.end).toLocaleString('en-GB',{dateStyle:'medium',timeStyle:'short'})}`;
+const who=()=>`${S.name}, ${S.practice?'practice run':S.id}`;
+function finish(){show('end');nav();S.at=8;store();const first=S.res.filter(r=>r.tries===1&&!r.guided).length;
+  $('endh').textContent=`Well done, ${S.name}`;$('endp').textContent=`You finished all 8 parts${first?` and got ${first} right on the first try`:''}. ${S.practice?'This was a practice run.':'Save your certificate and submit it with your report.'}`;
+  $('cwho').textContent=who();$('cwhen').textContent=when();$('picbox').hidden=true;
+  $('rows').innerHTML=S.res.map((R,k)=>`<tr><th>${k+1}. ${TOPICS[k]}</th><td>${esc(reads(R,k))}</td><td>${esc(given(R,k))}</td><td>${result(R)}</td></tr>`).join('')}
+$('save').onclick=()=>{const v=document.createElement('canvas');v.width=1400;v.height=1130;const x=v.getContext('2d'),F='Lexend,sans-serif';
+  x.fillStyle='#fff';x.fillRect(0,0,1400,1130);x.fillStyle='#143f9e';x.fillRect(0,0,1400,250);x.fillStyle='#ffc917';x.fillRect(0,250,1400,10);
+  const w=(s,a,b,f,col,mx)=>{x.font=f+' '+F;x.fillStyle=col;x.fillText(s,a,b,mx)};
+  w('Circular motion lab: completion certificate',50,80,'700 46px','#fff',1300);w(who(),50,150,'500 40px','#fff',1300);w(when(),50,205,'400 28px','#fff');
+  const X=[50,480,860,1140];['Part','Your readings','Your answer','Result'].forEach((s,k)=>w(s,X[k],315,'500 26px','#4a5676'));
+  S.res.forEach((R,k)=>{const y=390+k*82;x.fillStyle='#c5cfe6';x.fillRect(50,y-48,1300,2);[`${k+1}. ${TOPICS[k]}`,reads(R,k),given(R,k),result(R)].forEach((s,j)=>w(s,X[j],y,(j?'400':'500')+' 28px','#0d1b3e',[410,360,260,210][j]))});
+  w('AGMC2263 Mechanics: Dynamics, Lab 5',50,1080,'400 26px','#4a5676');
+  const u=v.toDataURL('image/png');$('pic').src=$('dl').href=u;$('dl').hidden=self!==top;$('picbox').hidden=false;$('picbox').scrollIntoView()};
+function begin(key,name,id,practice){S=load().runs?.[key]||{key,name,id,seed:practice?key:id,practice,at:0,res:Array.from({length:8},()=>({tries:0}))};S.name=name;cases=makeCases(S.seed);
+  $('who').textContent=who();open(S.at)}
+$('join').onsubmit=e=>{e.preventDefault();const id=cleanId($('sid').value),n=$('name').value.trim();
+  if(!n||id.length<3){$('joinmsg').textContent='Please enter your name and your full student ID.';return}begin(id,n,id)};
+$('again').onclick=()=>{const k='practice'+Date.now();begin(k,S.name,S.id,true)};
+$('switch').onclick=()=>{store();S=null;c=null;store();$('who').textContent='AGMC2263 Mechanics: Dynamics, Lab 5';show('welcome')};
+const L=load(),cur=L.current&&L.runs?.[L.current];
+if(cur)begin(cur.key,cur.name,cur.id,cur.practice);else show('welcome');
+requestAnimationFrame(t=>{last=t;frame(t)});
+}</script></body></html>
