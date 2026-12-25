@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Spring and mass lab</title>
+<meta name="claude:search" content="An interactive physics lab on period and frequency for phones and computers. Students release a mass on a spring and read a live height graph with two markers. They test amplitude and mass, find the spring stiffness from a straight line graph and work out an unknown mass. Wrong answers get an explanation. It ends with a completion certificate. Plum stage with a yellow graph line.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23861a4b'/%3E%3Cpath d='M16 3l5 3-10 4 10 4-10 4 5 2' fill='none' stroke='white' stroke-width='2'/%3E%3Crect x='10' y='20' width='12' height='8' rx='2' fill='%23ffc917'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;700&display=swap">
+<style>
+:root{color-scheme:light;--stage:#861a4b;--deep:#57102f;--sun:#ffc917;--ink:#2a0d1b;--soft:#6b4a59;--line:#e2ccd6;--ok:#08704a;--okbg:#dcf5e9;--try:#fff1c4}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#fff;color:var(--ink);font:400 17px/1.55 Lexend,system-ui,sans-serif;overflow-x:clip}
+h1,h2,p{margin:0}h1{font-size:clamp(25px,5vw,36px);line-height:1.12;font-weight:700}h2{font-size:20px;line-height:1.25}
+button,input{font:inherit;color:inherit}
+button{min-height:48px;padding:8px 18px;border:2px solid var(--stage);border-radius:10px;background:#fff;color:var(--stage);font-weight:500;cursor:pointer;touch-action:manipulation}
+button.main{background:var(--sun);border-color:var(--sun);color:var(--ink);font-weight:700}
+button:disabled{opacity:.4;cursor:default}
+:focus-visible{outline:3px solid #1c5fd6;outline-offset:2px}
+input{width:100%;height:52px;border:2px solid #a5808f;border-radius:8px;padding:0 12px;font-size:20px;background:#fff}
+input[readonly]{background:#f8eff3}
+label{display:block;font-size:15px;font-weight:500}
+[hidden]{display:none!important}
+.fr{display:inline-block;text-align:center;vertical-align:middle;line-height:1.25;margin:0 3px}.fr>i{font-style:normal;display:block;padding:0 6px}.fr>i:first-child{border-bottom:2px solid}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+
+<style>
+#bar{background:var(--sun);display:flex;align-items:center;gap:12px;padding:8px 16px;min-height:56px}
+#bar b{flex:1;line-height:1.2}#bar small{display:block;font-weight:400;font-size:13px}
+#nav{display:flex;gap:4px;padding:8px 12px;background:var(--deep)}
+#nav button{flex:1;padding:0;min-height:44px;border:0;border-radius:6px;background:#ffffff1f;color:#fff;font-size:16px}
+#nav button.done{background:#9be3c3;color:#06402a}#nav button.on{background:#fff;color:var(--deep);font-weight:700}
+</style>
+<header id="bar"><b>Spring and mass lab<small id="who">AGMC2263 Mechanics: Dynamics, Lab 6</small></b><button id="switch" style="padding:6px 12px;font-size:15px" hidden>Change student</button></header>
+<nav id="nav" aria-label="Lab parts" hidden></nav>
+
+<style>
+#welcome{background:var(--stage);color:#fff}
+#welcome>div{max-width:1120px;margin:auto;padding:28px 16px 40px;display:grid;gap:24px;grid-template-columns:minmax(0,1fr)}
+#welcome h1{font-size:clamp(34px,7vw,52px)}#welcome p{max-width:56ch;margin-top:12px}
+#hero{width:100%;height:min(62vw,420px);display:block}
+#join{background:#fff;color:var(--ink);border-radius:14px;padding:20px;display:grid;gap:14px;margin-top:20px}
+#join p{font-size:15px;color:var(--soft);margin:0}
+@media(min-width:820px){#welcome>div{grid-template-columns:1fr 1fr;align-items:center;min-height:calc(100vh - 60px)}#hero{height:440px}}
+</style>
+<main id="welcome" hidden><div>
+<div><h1>What controls the bounce of a spring?</h1>
+<p>Hang a mass, pull it down and let go. You will find the rule in five parts. Then you will use it to work out a mystery mass. A wrong answer costs you nothing.</p>
+<form id="join" autocomplete="off">
+<label>Your name<input id="name" maxlength="60" required></label>
+<label>Student ID<input id="sid" maxlength="24" required autocapitalize="characters" spellcheck="false"></label>
+<p id="joinmsg">Your ID sets your spring and your mystery mass. Your friend will have different ones. Progress is saved on this device only.</p>
+<button class="main">Start the lab</button></form></div>
+<canvas id="hero" aria-hidden="true"></canvas>
+</div></main>
+
+<style>
+#lab{max-width:1180px;margin:auto;display:grid;grid-template-columns:minmax(0,1fr)}
+#goal{padding:16px 16px 14px}#goal p{margin-top:6px;max-width:62ch}#goal small{font-size:15px;color:var(--soft);display:block;margin-top:4px}
+#stage{background:var(--stage);color:#fff}
+#sim{display:block;width:100%;height:clamp(240px,36vh,380px);touch-action:pan-y}
+.strip{background:var(--deep);padding:10px 16px}
+#watch{display:flex;align-items:center;gap:12px}
+#gap{flex:1;font-size:32px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.1;white-space:nowrap}#gap small{display:block;font-size:14px;font-weight:400;white-space:normal;line-height:1.25}
+#go{min-width:138px;min-height:56px;font-size:18px}
+#marks{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding-top:0}
+.mk{display:grid;grid-template-columns:44px 1fr 44px;align-items:center;text-align:center;font-size:14px;line-height:1.25;border-radius:10px;border:2px solid #fff}
+.mk.b{border-color:#7dffc4}.mk button{background:transparent;color:#fff;border:0;padding:0;font-size:24px;min-height:52px}
+.mk b{display:block}
+#plotctl{display:grid;gap:8px}#plotctl>div{display:flex;gap:8px}#plotctl button{flex:1;padding:6px;background:transparent;color:#fff;border-color:#d79ab5;font-size:15px;line-height:1.2}#plotctl button[aria-pressed=true]{background:#fff;color:var(--deep)}
+#plotctl input{padding:0;border:0;background:transparent;accent-color:#7dffc4;height:44px}
+#note{font-size:15px;color:#ffe3ee;padding-top:0}
+#work{padding:20px 16px 48px;display:grid;gap:16px;align-content:start}
+#work ol{margin:6px 0 0;padding-left:1.3em}#work li{margin:4px 0}
+.need{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:8px 0 0}.need div{background:#f8eff3;border-radius:8px;padding:10px 14px}.need dt{font-size:15px}.need dd{margin:0;font-size:22px;font-weight:700;line-height:1.3}
+.formula{margin-top:14px;border:2px solid var(--stage);border-radius:10px;padding:10px 14px}.formula h2{font-size:16px}.formula p{font-size:19px;line-height:2.3}
+#form{display:grid;gap:14px}.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px;align-items:end}
+.ans{position:relative}.ans span{position:absolute;right:14px;bottom:13px;color:var(--soft);font-size:17px}.ans input{border-color:var(--stage);border-width:3px;padding-right:72px}
+.pick{display:grid;gap:10px}.pick button{text-align:left;font-size:17px;line-height:1.3;padding:12px 16px}
+#say{border-radius:12px;padding:16px;background:var(--try);display:grid;gap:10px}#say.ok{background:var(--okbg)}#say h2{font-size:19px}#say.ok h2{color:var(--ok)}
+table{width:100%;border-collapse:collapse;font-size:15px}th,td{text-align:left;padding:9px 8px;border-top:1px solid var(--line);vertical-align:top}thead th{border:0;color:var(--soft);font-weight:500}
+details{border-top:2px solid var(--line);padding-top:10px}summary{cursor:pointer;font-weight:500;min-height:44px;display:flex;align-items:center}summary::before{content:"+";font-weight:700;margin-right:10px;color:var(--stage)}details[open] summary::before{content:"\2212"}
+@media(min-width:900px){#lab{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);grid-template-rows:auto 1fr;column-gap:28px;padding:20px 16px}#goal{grid-column:2;padding:0}#stage{grid-column:1;grid-row:1/3;align-self:start;position:sticky;top:16px;border-radius:14px;overflow:hidden}#sim{height:min(48vh,520px)}#work{grid-column:2;padding:16px 0 40px}}
+</style>
+<main id="lab" hidden>
+<section id="goal"><h1 id="title"></h1><p id="idea"></p><small id="where"></small></section>
+<section id="stage" aria-label="Simulation">
+<canvas id="sim" role="img"></canvas>
+<div id="watch" class="strip"><div id="gap"></div><button id="go" class="main"></button></div>
+<div id="marks" class="strip"><div class="mk"><button data-m="0" data-d="-1" aria-label="Move Start marker left">&#8249;</button><span id="ma"></span><button data-m="0" data-d="1" aria-label="Move Start marker right">&#8250;</button></div><div class="mk b"><button data-m="1" data-d="-1" aria-label="Move End marker left">&#8249;</button><span id="mb"></span><button data-m="1" data-d="1" aria-label="Move End marker right">&#8250;</button></div></div>
+<div id="plotctl" class="strip"><div id="tabs"></div><label id="tiltbox">Tilt the line<input id="tilt" type="range" min="1" max="5" step="0.01"></label></div>
+<p id="note" class="strip"></p>
+</section>
+<section id="work"><div id="steps"></div>
+<form id="form" autocomplete="off"></form>
+<div id="say" role="status" hidden></div>
+<div id="book"></div>
+<details id="more"><summary>Help me understand this idea</summary><p id="theory"></p></details></section>
+</main>
+
+<style>
+#end{max-width:900px;margin:auto;padding:24px 16px 48px;display:grid;gap:18px}
+#cert{border:4px solid var(--stage);border-radius:14px;overflow:hidden}
+#cert header{background:var(--stage);color:#fff;padding:20px}#cert header p{margin-top:4px}#cert th:first-child,#cert td:first-child{padding-left:16px}#cert h3{margin:18px 16px 4px;font-size:17px}
+#pic{width:100%;border:1px solid var(--line)}.acts{display:flex;flex-wrap:wrap;gap:10px}
+#dl{display:inline-flex;align-items:center;min-height:48px;color:var(--stage);font-weight:500}
+</style>
+<main id="end" hidden>
+<div><h1 id="endh"></h1><p id="endp" style="margin-top:8px"></p></div>
+<section id="cert"><header><h2>Spring and mass lab: completion certificate</h2><p id="cwho"></p><p id="cwhen"></p></header>
+<table><thead><tr><th>Part</th><th>What you found</th><th>Result</th></tr></thead><tbody id="rows"></tbody></table>
+<h3>Your readings with different masses</h3><table><thead><tr><th>Mass (g)</th><th>Period (s)</th><th>Frequency (Hz)</th></tr></thead><tbody id="data"></tbody></table></section>
+<div class="acts"><button id="save" class="main">Make certificate picture</button><button id="again">Practise with a new spring</button></div>
+<div id="picbox" hidden><p>On a phone, press and hold the picture to save it. A screenshot also works.</p><a id="dl" download="Lab6 certificate.png" hidden>Download the picture</a><img id="pic" alt="Completion certificate"></div>
+</main>
+
+<script>{
+/* Question generator. The same student ID always gives the same spring and unknown mass.
+   The Teacher Answer Key uses an identical copy of this block. Change both together. */
+const cleanId=s=>String(s).toUpperCase().replace(/[^A-Z0-9]/g,'');
+function rng(text){let h=2166136261;for(const c of text){h^=c.charCodeAt(0);h=Math.imul(h,16777619)}
+  return()=>{h=h+0x6D2B79F5|0;let t=Math.imul(h^h>>>15,1|h);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const MASSES=[50,100,150,200,300],PULLS=[2,4,6],G=9.81;
+function makeSpring(id){
+  const r=rng('AGMC2263-LAB6-'+cleanId(id));for(let i=0;i<5;i++)r();
+  const int=(a,b)=>a+Math.floor(r()*(b-a+1));
+  const k=int(20,36)/2,base=int(58,66),pull1=int(6,10)/2;
+  const list=[115,120,125,130,165,170,175,180,220,225,230,235,240,245,250,255,260,265,270,275];
+  return{k,base,pull1,unknown:list[int(0,list.length-1)]};
+}
+const period=(k,g)=>2*Math.PI*Math.sqrt(g/1000/k);           /* mass in grams */
+const restHeight=(q,g)=>q.base-g/1000*G/q.k*100;              /* cm above the sensor */
+const sf=(x,n=3)=>{if(!isFinite(x))return'?';const d=Math.max(0,n-1-Math.floor(Math.log10(Math.abs(x)||1)));return x.toFixed(Math.min(d,6))};
+
+const $=i=>document.getElementById(i),TAU=2*Math.PI,P4=4*Math.PI**2,KEY='spring-lab-6',REC=4;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const frac=(a,b)=>`<span class="fr"><i>${a}</i><i>${b}</i></span>`;
+const near=(a,b,t=.05)=>Math.abs(a-b)<=t*Math.abs(b);
+const num=s=>{const v=parseFloat(String(s).trim().replace(',','.'));return isFinite(v)?v:NaN};
+let mem={},S=null,q=null,p=0,s=0;
+const load=()=>{try{return JSON.parse(localStorage.getItem(KEY))||mem}catch{return mem}};
+const store=()=>{mem={current:S&&S.key,runs:{...load().runs,...(S?{[S.key]:S}:{})}};try{localStorage.setItem(KEY,JSON.stringify(mem))}catch{}};
+const R=(a=p,b=s)=>S.st[a][b];
+const val=(a,b,f)=>num(R(a,b).v[f]);
+
+/* ---- Lab content ---- */
+const LAB=['Read the graph','Change the amplitude','Change the mass','Find the pattern','Find the mystery mass'];
+const SAME=['The period gets longer','The period gets shorter','The period stays the same'];
+const how=['Press <b>Release</b> and watch the graph for 4 seconds.','Move the <b>Start</b> and <b>End</b> markers. Put both on a high point.','Count the full cycles between them. More cycles give a better result.'];
+/* A measuring step: count cycles, take the time from the markers, find the period */
+const measure=(mass,pull,title,idea,extra={})=>({kind:'m',mass,pull,title,idea,steps:how,formula:`τ = ${frac('time','cycles')}`+(extra.freq?` &nbsp; and &nbsp; f = ${frac('1','τ')}`:''),hidden:extra.hidden,
+  fields:[['n','Cycles counted','','numeric'],['t','Time (s)','',0],['T','Period, τ','s'],...(extra.freq?[['f','Frequency, f','Hz']]:[])],
+  check(v){const T=period(q.k,mass),{n,t}=v;
+    if(!(t>0))return{h:'Take a reading first',m:'Press Release, then move the markers apart. This does not count as a try.',free:1};
+    if(!near(t/n,T,.05)){const c=t/T;return{h:'Check your count',m:Math.abs(c-Math.round(c))>.2?'One marker is on a high point and the other is on a low point. That leaves half a cycle. Put both on high points.':`One cycle goes from one high point to the next high point. Your markers are <b>${Math.round(c)}</b> cycle${Math.round(c)===1?'':'s'} apart, not ${n}.`}}
+    if(!near(v.T,T,.05)){for(const[a,m]of[[t,'That is the time for all your cycles. The period is the time for <b>one</b> cycle.'],[n/t,'You found cycles per second. That is the frequency. The period is seconds per cycle.']])if(near(v.T,a,.03))return{h:'Your readings are good',m};
+      return{h:'Your readings are good',m:'Only the calculation needs another look.'}}
+    if(extra.freq&&!near(v.f,1/T,.05))return{h:'The period is right',m:near(v.f,T,.05)?'You typed the period again. The frequency is one divided by the period.':near(v.f,60/T,.05)?'That is cycles per minute. Frequency is cycles per second.':'Now look at the frequency again. How many of these periods fit in one second?'}},
+  hint:['You timed several cycles together. Share the time equally between them.',v=>`With your readings, τ = ${esc(v.t)} ÷ ${esc(v.n)}.${extra.freq?' Then divide 1 by that answer to get f.':''}`],
+  solve(){const T=period(q.k,mass);return`Three cycles take ${sf(3*T)} s. τ = ${frac(sf(3*T),'3')} = <b>${sf(T)} s</b>${extra.freq?`. f = ${frac('1',sf(T))} = <b>${sf(1/T)} Hz</b>`:''}`},
+  fill(){const T=period(q.k,mass);return{n:3,t:(3*T).toFixed(2),T:sf(T),...(extra.freq?{f:sf(1/T)}:{})}}});
+let PARTS=[];
+const build=()=>{PARTS=[
+ [{kind:'g',mass:200,pull:q.pull1,title:'Find the middle and the amplitude',idea:'The graph shows the height of the mass above the sensor. The dotted line is the equilibrium position. The mass swings equally above and below it.',
+   steps:['Press <b>Release</b>. The mass draws the graph.','Move one marker to a <b>high</b> point and one to a <b>low</b> point.','Follow each dashed line to the height scale. Check the exact height in the Start and End boxes.','Use the two heights to find the equilibrium height and the amplitude.'],
+   fields:[['e','Equilibrium height','cm'],['a','Amplitude','cm']],formula:`Equilibrium = ${frac('high + low','2')}<br>Amplitude = ${frac('high − low','2')}`,
+   check(v){const E=restHeight(q,200),A=q.pull1,hi=E+A,lo=E-A;
+     if(!near(v.e,E,.02))return{h:'Look at the equilibrium height',m:near(v.e,hi,.01)?'That is the highest point. The equilibrium is halfway between the highest and lowest points.':near(v.e,lo,.01)?'That is the lowest point. The equilibrium is halfway between the highest and lowest points.':near(v.e,A,.08)||near(v.e,2*A,.08)?'That is a distance between points. The equilibrium height is a position above the sensor.':'Find the height exactly halfway between the high point and the low point.'};
+     if(!near(v.a,A,.08))return{h:'The equilibrium height is right',m:near(v.a,2*A,.08)?'That is the full distance from low to high. The amplitude is only from the <b>middle</b> to the high point.':near(v.a,hi,.02)?'That is the height of the highest point above the sensor. Measure the amplitude from the equilibrium.':'The amplitude is the distance from the equilibrium to the highest point.'}},
+   hint:['The dotted line is exactly halfway between the high points and the low points.',()=>{const E=restHeight(q,200),A=q.pull1;return`The high point is ${(E+A).toFixed(1)} cm and the low point is ${(E-A).toFixed(1)} cm. Put these into the formulas.`}],
+   solve(){const E=restHeight(q,200),A=q.pull1;return`The high point is ${(E+A).toFixed(1)} cm and the low point is ${(E-A).toFixed(1)} cm. The middle is <b>${E.toFixed(1)} cm</b>. The amplitude is <b>${A.toFixed(1)} cm</b>`},
+   fill(){return{e:restHeight(q,200).toFixed(1),a:q.pull1.toFixed(1)}},why:'The amplitude is measured from the middle, not from the bottom.'},
+  Object.assign(measure(200,q.pull1,'Find the period and frequency','The period is the time for one full cycle. The frequency is the number of cycles in one second.',{freq:1}),{why:'A full cycle ends when the mass is back at the same place and moving the same way.'})],
+ [{kind:'p',mass:200,pull:2,title:'Make a prediction',idea:'You pull the same mass down further. It has further to travel. What do you think happens to the period?',opts:SAME,free:1,why:'Keep your prediction in mind. Now test it.'},
+  ...PULLS.map((A,i)=>Object.assign(measure(200,A,`Pull down ${A} cm`,i?'The mass is still 200 g. Only the pull has changed.':'The mass is 200 g. Start with a small pull.'),{row:A+' cm'})),
+  {kind:'p',mass:200,pull:6,title:'What did you find?',idea:'Compare your three periods in the table below. What happens when the amplitude grows?',opts:SAME,right:2,hint:['Look at the three periods. Small differences come from rounding.'],why:'A bigger pull means a longer trip. It also means a stronger spring force and a faster mass. The two effects cancel exactly.'}],
+ MASSES.map((m,i)=>Object.assign(measure(m,2.5,`Hang ${m} g`,i?'The spring and the pull stay the same. Only the mass has changed.':'Keep the pull the same every time. Change only the mass.',{freq:!i}),{row:m+' g',why:i?'':'From now on the lab works out the frequency for you.'})),
+ [{kind:'p',plot:1,title:'Which graph is a straight line?',idea:'These points are your own readings. Look at all three graphs. Which one gives a straight line that starts at zero?',opts:['Frequency against mass','Period against mass','Period squared against mass'],right:2,
+   hint:['Tap each button under the graph. Imagine laying a ruler from the zero corner through the points.','Frequency falls as the mass grows. It cannot start at zero and rise. Compare the other two.'],why:'A straight line through zero means the two quantities are proportional. Double the mass and the period squared doubles.'},
+  {kind:'c',plot:1,tilt:1,title:'Find the slope',idea:'Tilt the line until it passes through your points. Then find the slope.',steps:['Move the slider until the line fits the points.','Read the height of the line at 0.30 kg. It is shown on the graph.','Divide that height by 0.30 kg.'],fields:[['g','Slope','s²/kg']],formula:`slope = ${frac('height at 0.30 kg','0.30')}`,
+   check(v){const T=P4/q.k,L=S.tilt;if(near(v.g,T,.05))return;
+     if(near(v.g,L,.02))return{h:'Good calculation',m:'The slope is right for your line. Your line does not pass through the points yet. Tilt it a little more.'};
+     for(const[a,m]of[[L*.3,'That is the height of the line. The slope is the height divided by the mass.'],[1/L,'Your fraction is upside down. Divide the height by the mass.'],[L/1000,'You used grams. Use the mass in kilograms, 0.30 kg.']])if(near(v.g,a,.03))return{h:'Nearly there',m};
+     return{h:'Not yet',m:'First make sure the line fits the points. Then divide the height at 0.30 kg by 0.30.'}},
+   hint:['Slope means how much the line goes up for each kilogram.',()=>`For your line now, slope = ${(S.tilt*.3).toFixed(3)} ÷ 0.30.`],
+   solve(){return`At 0.30 kg the best line has a height of ${sf(P4/q.k*.3)} s². Slope = ${frac(sf(P4/q.k*.3),'0.30')} = <b>${sf(P4/q.k)} s²/kg</b>`},fill(){S.tilt=P4/q.k;return{g:sf(P4/q.k)}},why:'This slope belongs to your spring. Another spring gives a different slope.'},
+  {kind:'c',plot:1,recall:()=>[['Your slope',R(3,1).v.g+' s²/kg'],['4π²','39.5']],title:'Find the spring stiffness',idea:`Theory says τ² = ${frac('4π²','k')} m. The slope of your line is ${frac('4π²','k')}. Find k.`,fields:[['k','Spring stiffness, k','N/m']],formula:`k = ${frac('4π²','slope')}`,
+   check(v){const g=val(3,1,'g');if(near(v.k,q.k,.05)||near(v.k,P4/g,.02))return;
+     for(const[a,m]of[[g/P4,'Your fraction is upside down. Divide 4π² by the slope.'],[4*Math.PI/g,'You used 4π. The π is <b>squared</b>. 4π² is about 39.5.'],[Math.PI**2/g,'You used π². Remember the 4 in front.'],[TAU/g,'You used 2π. The formula has 4π², about 39.5.'],[P4*g,'You multiplied. Divide 4π² by the slope.'],[P4,'That is 4π². Now divide it by the slope.'],[g,'That is the slope again.'],[1/g,'You divided 1 by the slope. Use 4π² on top.'],[(4*Math.PI)**2/g,'You squared the 4 as well. Only the π is squared.']])if(near(v.k,a,.03))return{h:'Good start',m};
+     return{h:'Not yet',m:'Work out 4π² first. Then divide by your slope.'}},
+   hint:['The slope equals 39.5 ÷ k. Swap the slope and k to find k.',()=>`With your slope, k = 39.5 ÷ ${esc(R(3,1).v.g)}.`],
+   solve(){return`k = ${frac('39.5',sf(P4/q.k))} = <b>${sf(q.k)} N/m</b>`},fill(){return{k:sf(q.k)}},why:'A stiffer spring has a bigger k. It pulls back harder and bounces faster.'}],
+ [Object.assign(measure(q.unknown,4,'Time the mystery mass','This is the same spring with a mass you do not know. Start by finding the period.',{hidden:1}),{why:'You now know one thing about the mystery mass. Your graph can tell you the rest.'}),
+  {kind:'c',plot:1,guide:1,recall:()=>[['Your period, τ',R(4,0).v.T+' s'],['Your slope',R(3,1).v.g+' s²/kg']],title:'Work out the mass',idea:'Your graph links period squared to mass. Use your slope to find the mystery mass in grams.',fields:[['m','Mystery mass','g']],formula:`mass in kg = ${frac('τ²','slope')}<br>mass in g = mass in kg × 1000`,
+   check(v){const T=val(4,0,'T'),g=val(3,1,'g'),m=T*T/g*1000;if(near(v.m,q.unknown,.06)||near(v.m,m,.02))return;
+     for(const[a,t]of[[m/1000,'Your method is right. That answer is in kilograms. Multiply by 1000 for grams.'],[T/g*1000,'You used the period. Square the period first.'],[T/g,'You used the period. Square the period first.'],[T*T*g*1000,'You multiplied by the slope. Divide by it.'],[g/T/T,'Your fraction is upside down.'],[T*T,'That is the period squared. Now divide by the slope.']])if(near(v.m,a,.03))return{h:'Good start',m:t};
+     return{h:'Not yet',m:'Square your period. Then divide by your slope. Change kilograms to grams.'}},
+   hint:['The graph now shows a line at your period squared. See where it meets the sloping line. Read the mass below it.',()=>{const T=val(4,0,'T');return`Square your period first. ${esc(R(4,0).v.T)} × ${esc(R(4,0).v.T)} = ${sf(T*T)}. Then divide by ${esc(R(3,1).v.g)} and multiply by 1000.`}],
+   solve(){const T=period(q.k,q.unknown);return`τ² = ${sf(T)}² = ${sf(T*T)} s². m = ${frac(sf(T*T),sf(P4/q.k))} = ${sf(q.unknown/1000)} kg = <b>${q.unknown} g</b>`},fill(){return{m:q.unknown}},why:'You weighed something without a scale. Astronauts measure their own mass this way in space.'}]]};
+const THEORY=['The mass hangs still at one height. That is the equilibrium position. Pull it down and let go. It rises past the middle, stops at the top and comes back. That trip is one cycle.',
+ 'Picture two swings on a playground. One child swings a little and the other swings a lot. They can still keep time together. A spring behaves the same way, and it does it exactly.',
+ 'A heavy mass is harder to speed up and slow down. The spring pulls with the same stiffness. The heavy mass needs more time for each cycle. A longer period means a lower frequency.',
+ 'A curve is hard to use. A straight line is easy. Squaring the period turns this curve into a straight line. The slope then tells you about the spring. Suppose the slope is 2.5 s²/kg. Then k = 39.5 ÷ 2.5 = 15.8 N/m.',
+ 'Suppose the slope is 2 s²/kg and the period squared is 0.5 s². The mass is 0.5 ÷ 2 = 0.25 kg. That is 250 g.'];
+
+/* ---- Simulation ---- */
+const sim={mode:'hang',t:0,slow:false,mk:[1,2],act:0,plot:0};
+const step=()=>PARTS[p][s];
+const conf=()=>{const d=step();return{T:period(q.k,d.mass),A:d.pull,E:restHeight(q,d.mass)}};
+const ht=(c,t)=>c.E-c.A*Math.cos(TAU*t/c.T);
+const mt=i=>sim.mk[i]*conf().T/2;                 /* markers sit on high and low points */
+const maxMk=()=>Math.floor(REC/(conf().T/2)+1e-9);
+function fit(cv){const w=cv.clientWidth,h=cv.clientHeight,d=Math.min(devicePixelRatio||1,3);if(cv.width!==Math.round(w*d)||cv.height!==Math.round(h*d)){cv.width=Math.round(w*d);cv.height=Math.round(h*d)}const x=cv.getContext('2d');x.setTransform(d,0,0,d,0,0);x.clearRect(0,0,w,h);x.lineCap=x.lineJoin='round';return[x,w,h]}
+const font=(x,z,w=500)=>x.font=`${w} ${z}px Lexend,sans-serif`;
+const line=(x,a,b,c,d,col,w=1,dash=[])=>{x.strokeStyle=col;x.lineWidth=w;x.setLineDash(dash);x.beginPath();x.moveTo(a,b);x.lineTo(c,d);x.stroke();x.setLineDash([])};
+let geo={};
+function scene(cv,c,o){const[x,w,h]=fit(cv);if(!w)return;
+  const L=Math.min(w*.3,170),g0=L+42,g1=w-14,top=22,bot=h-38,A0=o.span||c.A,up=A0*2.3,dn=A0*1.25,rng=A0*1.8,Y=v=>top+(c.E+up-v)/(up+dn)*(bot-top),X=t=>g0+t/REC*(g1-g0);geo={g0,g1};
+  const px=(bot-top)/(up+dn),st=px>=16?1:px>=8?2:4,sm=px*.5>=5.5?.5:1,pt=(g1-g0)/REC,tm=pt*.1>=8?.1:.2;font(x,13);x.fillStyle='#fff';x.textAlign='right';
+  if(!o.bare){for(let v=Math.ceil((c.E-dn)/st)*st;v<=c.E+up;v+=st){line(x,g0,Y(v),g1,Y(v),'#ffffff33');x.fillText(v,g0-13,Y(v)+4)}
+    /* fine ticks on both axes */
+    line(x,g0,top,g0,bot,'#fff',1.5);line(x,g0,bot,g1,bot,'#fff',1.5);
+    for(let k=Math.ceil((c.E-dn)/sm);k*sm<=c.E+up;k++){const v=k*sm;line(x,g0-(v%st===0?10:v%1===0?7:4),Y(v),g0,Y(v),'#fff',v%1===0?1.5:1)}
+    for(let k=0;k*tm<=REC+1e-9;k++){const n=Math.round(k*tm*10);line(x,X(k*tm),bot,X(k*tm),bot+(n%10===0?8:n%5===0?6:4),'#fff',n%10===0?1.5:1)}
+    x.textAlign='center';for(let t=0;t<=REC;t++){line(x,X(t),top,X(t),bot,'#ffffff33');x.fillText(t,X(t),bot+20)}
+    x.textAlign='right';x.fillText('time (s)',g1,bot+34);x.textAlign='left';x.fillText('height (cm)',g0,14);
+    /* equilibrium line, drawn from the mass across the graph */
+    line(x,6,Y(c.E),g0-34,Y(c.E),'#fff',2,[2,6]);line(x,g0,Y(c.E),g1,Y(c.E),'#fff',2,[2,6]);x.textAlign='right';x.fillText('equilibrium',g1,14);const lw=x.measureText('equilibrium').width;line(x,g1-lw-30,10,g1-lw-7,10,'#fff',2,[2,6])}
+  /* spring and mass share the height scale of the graph */
+  const hy=Y(o.h),cx=L*.45,bs=Math.min(34,L*.3),b=hy-bs*.5;
+  line(x,cx,-4,cx,6,'#fff',3);x.strokeStyle='#fff';x.lineWidth=3;x.beginPath();x.moveTo(cx,2);const N=7,y0=6,y1=b-8;for(let k=0;k<=N*2;k++)x.lineTo(cx+(k%2?1:-1)*(k&&k<N*2?L*.16:0),y0+(y1-y0)*k/(N*2));x.lineTo(cx,b);x.stroke();
+  x.fillStyle=o.mystery?'#7dffc4':'#ffc917';x.beginPath();x.roundRect(cx-24,b,48,bs,5);x.fill();x.fillStyle='#2a0d1b';font(x,14,700);x.textAlign='center';x.fillText(o.label,cx,hy+5);
+  if(o.curve>0){x.strokeStyle='#ffc917';x.lineWidth=3;x.beginPath();for(let t=0;t<=o.curve;t+=.01)x.lineTo(X(t),Y(ht(c,t)));x.stroke()}
+  if(o.pen)line(x,cx+24,hy,X(o.curve),hy,'#ffc917',1.5);
+  if(o.mk){const[a,d]=o.mk;x.fillStyle='#ffffff24';x.fillRect(Math.min(X(a),X(d)),top,Math.abs(X(d)-X(a)),bot-top);
+    [[a,'#fff','S'],[d,'#7dffc4','E']].forEach(([t,col,n])=>{const y=Y(ht(c,t));line(x,g0,y,X(t),y,col,2,[6,5]);line(x,X(t),top,X(t),bot,col,2.5);x.fillStyle=col;x.beginPath();x.arc(X(t),Y(ht(c,t)),7,0,TAU);x.fill();x.beginPath();x.roundRect(X(t)-11,top,22,20,4);x.fill();x.fillStyle='#2a0d1b';font(x,14,700);x.textAlign='center';x.fillText(n,X(t),top+15)})}}
+const PLOTS=[['Frequency',T=>1/T,'frequency (Hz)',4,1],['Period',T=>T,'period (s)',1.25,.25],['Period squared',T=>T*T,'period squared (s²)',1.5,.25]];
+function plot(cv){const[x,w,h]=fit(cv);if(!w)return;const[,f,yl,ym,ys]=PLOTS[sim.plot],g0=46,g1=w-16,top=28,bot=h-40,X=m=>g0+m/.35*(g1-g0),Y=v=>bot-v/ym*(bot-top);
+  font(x,13);x.fillStyle='#fff';x.textAlign='right';for(let v=0;v<=ym+1e-9;v+=ys){line(x,g0,Y(v),g1,Y(v),v?'#ffffff33':'#fff',v?1:2);x.fillText(ys<1?v.toFixed(2):v,g0-6,Y(v)+4)}
+  x.textAlign='center';for(let m=0;m<=.31;m+=.1){line(x,X(m),top,X(m),bot,m?'#ffffff33':'#fff',m?1:2);x.fillText(m.toFixed(2),X(m),bot+17)}
+  x.textAlign='right';x.fillText('mass (kg)',g1,bot+34);x.textAlign='left';x.fillText(yl,g0,16);
+  if(sim.plot===2&&(step().tilt||s>1||p===4)){const sl=step().tilt&&!R().done?S.tilt:p===3&&s<2?S.tilt:val(3,1,'g')||S.tilt,e=Math.min(.35,ym/sl);line(x,X(0),Y(0),X(e),Y(sl*e),'#7dffc4',3);
+    if(step().tilt){const y=Y(sl*.3);line(x,X(.3),bot,X(.3),y,'#7dffc4',1.5,[4,5]);x.fillStyle='#7dffc4';font(x,16,700);x.textAlign='right';x.fillText(sl*.3>0?(sl*.3).toFixed(3)+' s²':'',X(.3)-10,y-10)}
+    if(step().guide&&(R().tries||R().done)){const T2=val(4,0,'T')**2;line(x,g0,Y(T2),X(T2/sl),Y(T2),'#fff',2,[5,5]);line(x,X(T2/sl),Y(T2),X(T2/sl),bot,'#fff',2,[5,5])}}
+  MASSES.forEach((m,i)=>{x.fillStyle='#ffc917';x.beginPath();x.arc(X(m/1000),Y(f(val(2,i,'T'))),7,0,TAU);x.fill()})}
+let last=0,heroT=0;
+function frame(now){const dt=Math.min((now-last)/1000,.1);last=now;
+  if(!$('welcome').hidden){heroT=(heroT+dt)%(REC+1);const c={T:1.1,A:4,E:40},t=Math.min(heroT,REC);scene($('hero'),c,{h:ht(c,t),curve:t,pen:1,label:'200 g',bare:1})}
+  else if(S&&!$('lab').hidden){if(sim.mode==='rec'){sim.t+=dt*(sim.slow?.4:1);if(sim.t>=REC){sim.t=REC;sim.mode='done';ui()}}
+    if(step().plot)plot($('sim'));else{const c=conf(),d=step(),dn=sim.mode==='done';
+      scene($('sim'),c,{h:sim.mode==='hang'?c.E:ht(c,dn?mt(sim.act):sim.t),curve:sim.mode==='hang'?0:sim.t,pen:sim.mode==='rec',mk:dn?[mt(0),mt(1)]:null,label:d.hidden?'?':d.mass+' g',mystery:d.hidden,span:p===1?6:0})}}
+  requestAnimationFrame(frame)}
+/* stage controls */
+function ui(){const d=step(),pl=!!d.plot,dn=sim.mode==='done';
+  $('watch').hidden=pl;$('marks').hidden=pl||!dn;$('plotctl').hidden=!pl;$('tiltbox').hidden=!d.tilt||R().done;
+  if(pl){$('tabs').innerHTML=PLOTS.map((P,i)=>`<button type="button" data-i="${i}" aria-pressed="${i===sim.plot}">${P[0]}</button>`).join('');$('tilt').value=S.tilt;$('note').textContent='The yellow points are your own readings from Part 3.';return}
+  const c=conf(),g=Math.abs(mt(1)-mt(0));
+  $('gap').innerHTML=dn?`${g.toFixed(2)} s<small>between the markers</small>`:`<small>${sim.mode==='rec'?'Recording 4 seconds':d.hidden?`Mystery mass, pulled down ${d.pull} cm`:d.kind==='g'?`${d.mass} g is hanging still`:`${d.mass} g, pulled down ${d.pull} cm`}</small>`;
+  $('go').textContent=dn?'Release again':sim.mode==='rec'?'Recording':'Release';$('go').disabled=sim.mode==='rec';
+  ['ma','mb'].forEach((k,i)=>$(k).innerHTML=`<b>${i?'End':'Start'}</b>${mt(i).toFixed(2)} s, ${ht(c,mt(i)).toFixed(1)} cm`);
+  $('note').textContent=dn?'Drag the markers or use the arrows. They jump between high and low points.':'The mass draws its own graph as it moves.';
+  const f=$('f_t');if(f&&dn&&!R().done){f.value=g.toFixed(2);draft()}}
+$('go').onclick=()=>{Object.assign(sim,{mode:'rec',t:0,mk:[1,2],act:0});if($('f_t')&&!R().done){$('f_t').value='';draft()}ui()};
+const move=(i,v)=>{sim.act=i;sim.mk[i]=Math.max(0,Math.min(maxMk(),v));ui()};
+$('marks').onclick=e=>{const b=e.target.closest('button');if(b)move(+b.dataset.m,sim.mk[b.dataset.m]+ +b.dataset.d)};
+let drag=-1;const at=e=>(e.clientX-$('sim').getBoundingClientRect().left-geo.g0)/(geo.g1-geo.g0)*REC;
+$('sim').onpointerdown=e=>{if(step().plot||sim.mode!=='done')return;const t=at(e);if(t<-.15)return;drag=Math.abs(t-mt(0))<=Math.abs(t-mt(1))?0:1;try{$('sim').setPointerCapture(e.pointerId)}catch{}move(drag,Math.round(t/(conf().T/2)))};
+$('sim').onpointermove=e=>{if(drag>=0)move(drag,Math.round(at(e)/(conf().T/2)))};
+$('sim').onpointerup=$('sim').onpointercancel=()=>drag=-1;
+$('tabs').onclick=e=>{const b=e.target.closest('button');if(b){sim.plot=+b.dataset.i;ui()}};
+$('tilt').oninput=()=>{S.tilt=+$('tilt').value;store()};
+
+/* ---- Screens ---- */
+const show=id=>{for(const k of['welcome','lab','end'])$(k).hidden=k!==id;$('nav').hidden=$('switch').hidden=id==='welcome';scrollTo(0,0)};
+const partDone=a=>S.st[a].every(r=>r.done),ready=a=>a<3||(a===3?partDone(2):partDone(3));
+function nav(){const all=LAB.every((_,a)=>partDone(a)),lab=!$('lab').hidden;
+  $('nav').innerHTML=LAB.map((t,a)=>`<button data-k="${a}" ${ready(a)?'':'disabled'} class="${partDone(a)?'done':''} ${a===p&&lab?'on':''}" aria-label="Part ${a+1}, ${t}">${a+1}</button>`).join('')+(all?`<button data-k="5" class="${lab?'':'on'}">Finish</button>`:'')}
+$('nav').onclick=e=>{const b=e.target.closest('button');if(b)open(+b.dataset.k)};
+function open(a,b){if(a>4)return finish();p=S.at=a;if(b==null){b=S.st[a].findIndex(r=>!r.done);if(b<0)b=S.st[a].length-1}s=b;show('lab');render()}
+function render(){const d=step(),r=R();Object.assign(sim,{mode:'hang',t:0,mk:[1,2],act:0});if(d.plot)sim.plot=p===3&&s===0&&!r.done?0:2;
+  $('title').textContent=d.title;$('idea').innerHTML=d.idea;$('where').textContent=`Part ${p+1}, ${LAB[p]}. Step ${s+1} of ${PARTS[p].length}.`;
+  $('sim').setAttribute('aria-label',d.plot?'Graph of your readings against mass':'A mass on a spring with a graph of its height');
+  $('steps').innerHTML=d.recall?`<h2>Numbers you need</h2><dl class="need">${d.recall().map(([a,b])=>`<div><dt>${a}</dt><dd>${esc(b)}</dd></div>`).join('')}</dl>`:d.steps&&!r.done?'<h2>What to do</h2><ol>'+d.steps.map(t=>`<li>${t}</li>`).join('')+'</ol>':'';if(d.formula)$('steps').innerHTML+=`<div class="formula"><h2>Formula</h2><p>${d.formula}</p></div>`;
+  if(d.kind==='p')$('form').innerHTML=r.done?'':`<div class="pick">${d.opts.map((o,k)=>`<button type="button" data-o="${k}">${o}</button>`).join('')}</div>`;
+  else{const F=d.fields.map(([k,l,u,mode])=>`<label class="${u?'ans':''}">${l}<input id="f_${k}" inputmode="${mode||'decimal'}" value="${esc(r.v[k]||'')}" ${r.done||mode===0?'readonly':''}>${u?`<span>${u}</span>`:''}</label>`);
+    $('form').innerHTML=(d.kind==='m'?`<div class="row">${F[0]}${F[1]}</div>${F.slice(2).join('')}`:F.join(''))+(r.done?'':'<button class="main">Check my answer</button>')}
+  $('theory').innerHTML=THEORY[p];$('more').open=false;book();feedback();ui();nav();store()}
+const draft=()=>{for(const e of $('form').querySelectorAll('input'))R().v[e.id.slice(2)]=e.value;store()};
+$('form').oninput=draft;
+$('form').onclick=e=>{const b=e.target.closest('[data-o]');if(!b)return;const d=step(),r=R(),o=+b.dataset.o;r.v.o=o;
+  if(d.free||o===d.right){if(!d.free)r.tries++;r.done=true;r.fb=null;return finishStep()}
+  r.tries++;r.fb={h:'Look again',m:p===1?'Compare the three periods in your table. Is there a real change?':o===0?'This graph slopes down. It never starts at zero.':'This one bends. Lay a ruler from zero to the last point. The middle points sit above it.'};feedback();store()};
+$('form').onsubmit=e=>{e.preventDefault();const d=step(),r=R();if(r.done||d.kind==='p')return;draft();
+  const v={};for(const[k]of d.fields)v[k]=num($('f_'+k).value);
+  const empty=d.fields.find(([k])=>k!=='t'&&!(v[k]>0));
+  if(d.kind==='m'&&!(v.t>0)){r.fb=d.check(v);feedback();return}
+  if(empty){r.fb={h:'Fill in every box',m:'Each box needs a number bigger than zero. This does not count as a try.'};feedback();$('f_'+empty[0]).focus();return}
+  document.activeElement.blur();const m=d.check(v);if(m){if(!m.free)r.tries++;r.fb=m;feedback();store()}else{r.tries++;r.done=true;r.fb=null;finishStep()}};
+function finishStep(){if(LAB.every((_,a)=>partDone(a))&&!S.end)S.end=Date.now();const k={...sim,mk:[...sim.mk]};render();if(!step().plot){Object.assign(sim,k);ui()}store();$('say').scrollIntoView({block:'center'})}
+function next(){if(s+1<PARTS[p].length)return[p,s+1,'Next step'];const a=LAB.findIndex((_,k)=>!partDone(k));return a<0?[5,0,'See my certificate']:[a,null,`Go to Part ${a+1}`]}
+function feedback(){const d=step(),r=R(),b=$('say');b.hidden=!r.done&&!r.fb;b.className=r.done&&!r.guided?'ok':'';if(b.hidden)return;
+  if(r.done){const[a,k,l]=next(),pr=p===1&&s===4?S.st[1][0].v.o:null;
+    b.innerHTML=`<h2>${d.free?'Prediction saved':r.guided?'Here is how it works':r.tries===1?'Correct, first try':'Correct. You worked it out'}</h2>`+(pr!=null?`<p>${pr===2?'Your prediction was right.':'This is different from your prediction. Most people expect a change. That is why we test.'}</p>`:'')+(r.guided&&d.solve?`<p>${d.solve()}</p>`:'')+(d.why?`<p>${d.why}</p>`:'')+`<button type="button" class="main" id="next">${l}</button>`;
+    $('next').onclick=()=>open(a,k);return}
+  const h=d.hint?d.hint.slice(0,r.tries):[];
+  b.innerHTML=`<h2>${r.fb.h}</h2><p>${r.fb.m}</p>`+h.map((t,k)=>`<p><b>Hint ${k+1}.</b> ${typeof t==='function'?t(r.v):t}</p>`).join('')+(r.tries>=3?'<button type="button" id="sol">Show me the solution</button>':'');
+  if($('sol'))$('sol').onclick=()=>{if(d.fill)Object.assign(r.v,d.fill());else r.v.o=d.right;r.done=r.guided=true;r.fb=null;finishStep()};
+  b.scrollIntoView({block:'nearest'})}
+function book(){const rows=PARTS[p].map((d,k)=>[d,S.st[p][k]]).filter(([d,r])=>d.row&&r.done);
+  $('book').innerHTML=rows.length?`<h2>Your results</h2><table><thead><tr><th>${p===1?'Pull':'Mass'}</th><th>Cycles</th><th>Time (s)</th><th>Period (s)</th>${p===2?'<th>Freq. (Hz)</th>':''}</tr></thead><tbody>${rows.map(([d,r])=>`<tr><td>${d.row}</td><td>${esc(r.v.n)}</td><td>${esc(r.v.t)}</td><td><b>${esc(r.v.T)}</b></td>${p===2?`<td>${sf(1/num(r.v.T))}</td>`:''}</tr>`).join('')}</tbody></table>`:''}
+const result=a=>{const st=S.st[a],h=st.filter(r=>r.guided).length,x=st.reduce((n,r)=>n+Math.max(0,r.tries-1),0);return h?'Solved with help':x?`${x} ${x===1?'retry':'retries'}`:'No mistakes'};
+const found=a=>[()=>`Equilibrium ${R(0,0).v.e} cm, amplitude ${R(0,0).v.a} cm, period ${R(0,1).v.T} s`,()=>`Periods ${[1,2,3].map(k=>R(1,k).v.T).join(', ')} s for pulls of 2, 4, 6 cm`,()=>'Period grows with mass',()=>`Slope ${R(3,1).v.g} s²/kg, k = ${R(3,2).v.k} N/m`,()=>`Mystery mass ${R(4,1).v.m} g, period ${R(4,0).v.T} s`][a]();
+const when=()=>`Completed ${new Date(S.end).toLocaleString('en-GB',{dateStyle:'medium',timeStyle:'short'})}`;
+const who=()=>`${S.name}, ${S.practice?'practice run':S.id}`;
+function finish(){show('end');S.at=5;nav();store();
+  $('endh').textContent=`Well done, ${S.name}`;$('endp').textContent='You found the rule for a mass on a spring and used it to weigh a mystery mass. '+(S.practice?'This was a practice run.':'Save your certificate and submit it with your report.');
+  $('cwho').textContent=who();$('cwhen').textContent=when();$('picbox').hidden=true;
+  $('rows').innerHTML=LAB.map((t,a)=>`<tr><th>${a+1}. ${t}</th><td>${esc(found(a))}</td><td>${result(a)}</td></tr>`).join('');
+  $('data').innerHTML=MASSES.map((m,k)=>`<tr><td>${m}</td><td>${esc(R(2,k).v.T)}</td><td>${sf(1/val(2,k,'T'))}</td></tr>`).join('')}
+$('save').onclick=()=>{const v=document.createElement('canvas');v.width=1400;v.height=1240;const x=v.getContext('2d'),F='Lexend,sans-serif';
+  x.fillStyle='#fff';x.fillRect(0,0,1400,1240);x.fillStyle='#861a4b';x.fillRect(0,0,1400,250);x.fillStyle='#ffc917';x.fillRect(0,250,1400,10);
+  const w=(t,a,b,f,col,mx)=>{x.font=f+' '+F;x.fillStyle=col;x.fillText(t,a,b,mx)},rule=y=>{x.fillStyle='#e2ccd6';x.fillRect(50,y,1300,2)};
+  w('Spring and mass lab: completion certificate',50,80,'700 46px','#fff',1300);w(who(),50,150,'500 40px','#fff',1300);w(when(),50,205,'400 28px','#fff');
+  const X=[50,440,1130];['Part','What you found','Result'].forEach((t,k)=>w(t,X[k],315,'500 26px','#6b4a59'));
+  LAB.forEach((t,a)=>{const y=385+a*76;rule(y-46);[`${a+1}. ${t}`,found(a),result(a)].forEach((u,j)=>w(u,X[j],y,(j?'400':'500')+' 27px','#2a0d1b',[370,670,220][j]))});
+  w('Readings with different masses',50,815,'700 30px','#861a4b');
+  [['Mass (g)',...MASSES],['Period (s)',...MASSES.map((_,k)=>R(2,k).v.T)],['Frequency (Hz)',...MASSES.map((_,k)=>sf(1/val(2,k,'T')))]].forEach((r,j)=>{const y=885+j*76;rule(y-46);r.forEach((u,k)=>w(String(u),k?330+(k-1)*205:50,y,(k?'400':'500')+' 28px','#2a0d1b',k?190:270))});
+  w('AGMC2263 Mechanics: Dynamics, Lab 6',50,1190,'400 26px','#6b4a59');
+  const u=v.toDataURL('image/png');$('pic').src=$('dl').href=u;$('dl').hidden=self!==top;$('picbox').hidden=false;$('picbox').scrollIntoView()};
+function begin(key,name,id,practice){const old=load().runs?.[key];q=makeSpring(practice?key:id);build();
+  S=old||{key,name,id,practice,at:0,tilt:1.4,st:PARTS.map(a=>a.map(()=>({tries:0,v:{}})))};S.name=name;$('who').textContent=who();open(S.at)}
+$('join').onsubmit=e=>{e.preventDefault();const id=cleanId($('sid').value),n=$('name').value.trim();
+  if(!n||id.length<3){$('joinmsg').textContent='Please enter your name and your full student ID.';return}begin(id,n,id)};
+$('again').onclick=()=>begin('practice'+Date.now(),S.name,S.id,true);
+$('switch').onclick=()=>{store();S=null;store();$('who').textContent='AGMC2263 Mechanics: Dynamics, Lab 6';show('welcome')};
+const L=load(),cur=L.current&&L.runs?.[L.current];
+if(cur)begin(cur.key,cur.name,cur.id,cur.practice);else show('welcome');
+requestAnimationFrame(t=>{last=t;frame(t)});
+}</script></body></html>
