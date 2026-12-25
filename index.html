@@ -66,6 +66,7 @@ label{display:block;font-size:15px;font-weight:500}
 #note{padding:0 16px 12px;background:var(--deep);font-size:15px;color:#dbe5ff}
 #work{padding:20px 16px 48px;display:grid;gap:16px;align-content:start}
 #work ol{margin:0;padding-left:1.3em}#work li{margin:4px 0}
+.formula{margin-top:14px;border:2px solid var(--blue);border-radius:10px;padding:10px 14px}.formula h2{font-size:16px}.formula p{font-size:19px;line-height:2.3}
 #form{display:grid;gap:14px}.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px;align-items:end}
 .ans{position:relative}.ans span{position:absolute;right:14px;bottom:13px;color:var(--soft);font-size:17px}.ans input{border-color:var(--blue);border-width:3px;padding-right:72px}
 #say{border-radius:12px;padding:16px;background:var(--try);display:grid;gap:10px}#say.ok{background:var(--okbg)}#say h2{font-size:19px}#say.ok h2{color:var(--ok)}
@@ -144,40 +145,40 @@ const five=['Press <b>Start timing</b> and begin counting from zero.','Add one e
 const PARTS=[
 {t:'Find the rpm',idea:'RPM is the number of full turns the ball makes in one minute.',steps:five,ask:'Revolutions per minute',
  calc:(n,t)=>n/t*60,
- hint:['You know the turns and the seconds. First find turns in one second. Then find turns in 60 seconds.',`rpm = ${frac('turns','time')} × 60`],
+ hint:['You know the turns and the seconds. First find turns in one second. Then find turns in 60 seconds.',(n,t)=>`With your readings, rpm = ${n} ÷ ${t} × 60.`],formula:`rpm = ${frac('turns','time')} × 60`,
  solve:c=>`The ball takes ${sf(c.T)} s for one turn. Five turns take ${sf(5*c.T)} s. rpm = ${frac('5',sf(5*c.T))} × 60 = <b>${c.ans} rpm</b>`,
  why:'You scaled a short measurement up to one full minute.',
  th:'Suppose a ball makes 4 turns in 10 s. In 60 s it has six times as long. It makes 6 × 4 = 24 turns. The speed is 24 rpm.',
  bad:(c,n,t)=>[[n/t,'You found turns per <b>second</b>. A minute has 60 seconds.'],[t/n,'You found the seconds for one turn. Turn the fraction over, then multiply by 60.'],[60*t/n,'Your fraction is upside down. Divide turns by time.'],[60/t,'You divided 60 by the total time. Remember to multiply by the turns you counted.']]},
 {t:'Find the period',idea:'The period is the time for one full turn. The symbol is τ and the unit is seconds.',steps:five,ask:'Period, τ',
  calc:(n,t)=>t/n,
- hint:['You timed several turns together. Share that time equally between the turns.',`τ = ${frac('time','turns')}`],
+ hint:['You timed several turns together. Share that time equally between the turns.',(n,t)=>`With your readings, τ = ${t} ÷ ${n}.`],formula:`τ = ${frac('time','turns')}`,
  solve:c=>`Five turns take ${sf(5*c.T)} s. τ = ${frac(sf(5*c.T),'5')} = <b>${sf(c.ans)} s</b>`,
  why:'Timing 5 turns is better than timing one. Any slip of your finger is shared between 5 turns.',
  th:'Suppose 5 turns take 15 s. Each turn takes 15 ÷ 5 = 3 s. The period is 3 s.',
  bad:(c,n,t)=>[[t,'That is the time for all your turns. The period is the time for <b>one</b> turn.'],[n/t,'You found turns per second. The period is seconds per turn. Turn the fraction over.'],[60*n/t,'That is the rpm. The period is the time for one turn.']]},
 {t:'Find the frequency',idea:'Frequency is the number of full turns in one second. The unit is hertz (Hz).',steps:five,ask:'Frequency, f',
  calc:(n,t)=>n/t,
- hint:['The question is how many turns fit in one second. Your time is less than one second. Expect an answer bigger than your count.',`f = ${frac('turns','time')}`],
+ hint:['The question is how many turns fit in one second. Your time is less than one second. Expect an answer bigger than your count.',(n,t)=>`With your readings, f = ${n} ÷ ${t}.`],formula:`f = ${frac('turns','time')}`,
  solve:c=>`Five turns take ${sf(5*c.T)} s. f = ${frac('5',sf(5*c.T))} = <b>${c.ans} Hz</b>`,
  why:'A very short period gives a high frequency.',
  th:'Suppose a ball makes 5 turns in 0.5 s. In 1 s it makes twice as many. The frequency is 5 ÷ 0.5 = 10 Hz.',
  bad:(c,n,t)=>[[t/n,'You found the period, the time for one turn. Frequency is one divided by the period.'],[1/t,'You used 1 ÷ total time. You timed more than one turn. Use the number of turns on top.'],[60*n/t,'That is the rpm. For hertz you need turns per second, without the × 60.'],[TAU*n/t,'That is the angular frequency. Leave out the 2π here.']]},
 {t:'Find the angular frequency',idea:'Angular frequency tells you how many radians the ball sweeps in one second. One full turn is 2π radians.',steps:five,ask:'Angular frequency, ω',
  calc:(n,t)=>TAU*n/t,
- hint:['Find the frequency first, as in Part 3. Then change turns into radians.',`ω = 2πf = 2π × ${frac('turns','time')}`],
+ hint:['Find the frequency first, as in Part 3. Then change turns into radians.',(n,t)=>`With your readings, f = ${n} ÷ ${t}. Then multiply f by 2π, about 6.28.`],formula:`f = ${frac('turns','time')} &nbsp; and &nbsp; ω = 2πf`,
  solve:c=>`f = ${frac('5',sf(5*c.T))} = ${sf(1/c.T)} Hz. ω = 2π × ${sf(1/c.T)} = <b>${sf(c.ans)} rad/s</b>`,
  why:'Every turn is worth 2π radians, about 6.28. That is why ω is about 6.28 times f.',
  th:'Suppose f = 10 Hz. The ball makes 10 turns each second. Each turn is 2π radians. ω = 2π × 10 = 62.8 rad/s.',
  bad:(c,n,t)=>[[n/t,'That is the frequency in Hz. You are one step away. Multiply by 2π.'],[Math.PI*n/t,'You multiplied by π. A full turn is <b>2π</b> radians.'],[360*n/t,'That is in degrees per second. Use 2π in place of 360.'],[TAU*t/n,'You multiplied 2π by the period. Use the frequency.'],[TAU/t,'You used one turn only. Include the number of turns you counted.'],[t/n,'That is the period. Find f = 1 ÷ τ, then multiply by 2π.']]},
 {t:'Period from frequency',idea:c=>`The ball has a frequency of <b>${c.given.toFixed(2)} Hz</b>. Find the period.`,given:1,ask:'Period, τ',steps:[],
- hint:['Think of the ball. It makes more than one turn each second. One turn must take less than 1 s.',`τ = ${frac('1','f')}`],
+ hint:['Think of the ball. It makes more than one turn each second. One turn must take less than 1 s.',()=>`With your number, τ = 1 ÷ ${c.given.toFixed(2)}.`],formula:`τ = ${frac('1','f')}`,
  solve:c=>`τ = ${frac('1',c.given.toFixed(2))} = <b>${sf(c.ans)} s</b>`,
  why:'Higher frequency means less time for each turn.',
  th:'Suppose f = 2 Hz. Two turns share one second. Each turn takes 1 ÷ 2 = 0.5 s.',
  bad:c=>[[c.given,'That is the frequency itself. You need the seconds for one turn.'],[TAU*c.given,'That is the angular frequency. For the period use 1 ÷ f.'],[60*c.given,'That is the rpm. For the period use 1 ÷ f.'],[60/c.given,'No need for 60 here. Hertz already uses seconds.']]},
 {t:'Frequency from period',idea:c=>`The ball has a period of <b>${c.given.toFixed(3)} s</b>. Find the frequency.`,given:1,ask:'Frequency, f',steps:[],
- hint:['One turn takes less than 1 s. More than one turn fits in each second.',`f = ${frac('1','τ')}`],
+ hint:['One turn takes less than 1 s. More than one turn fits in each second.',()=>`With your number, f = 1 ÷ ${c.given.toFixed(3)}.`],formula:`f = ${frac('1','τ')}`,
  solve:c=>`f = ${frac('1',c.given.toFixed(3))} = <b>${sf(c.ans)} Hz</b>`,
  why:'Period and frequency are reciprocals. When one goes up, the other goes down.',
  th:'Suppose τ = 0.25 s. Four of those fit in one second. f = 1 ÷ 0.25 = 4 Hz.',
@@ -185,7 +186,7 @@ const PARTS=[
 {t:'Find the speed',idea:'Speed is distance divided by time. In one turn the ball travels one circumference.',radius:1,ask:'Speed, v',
  steps:['Read the <b>radius</b> from the grid. Measure from the centre to the ball path.',...five],
  calc:(n,t,r)=>TAU*r*n/t,
- hint:['Find how far the ball travels in one turn. Then divide by the time for one turn.',`v = ${frac('2πr','τ')} where τ = ${frac('time','turns')}`],
+ hint:['Find how far the ball travels in one turn. Then divide by the time for one turn.',(n,t,r)=>`With your readings, τ = ${t} ÷ ${n}. Then v = 6.28 × ${r} ÷ τ.`],formula:`τ = ${frac('time','turns')} &nbsp; and &nbsp; v = ${frac('2πr','τ')}`,
  solve:c=>`Radius r = ${c.r} m and period τ = ${sf(c.T)} s. v = ${frac('2π × '+c.r,sf(c.T))} = <b>${sf(c.ans)} m/s</b>`,
  why:'A bigger circle at the same period means a faster ball. It has further to go in the same time.',
  th:'Suppose r = 2 m and τ = 4 s. One turn is 2π × 2 = 12.6 m. The speed is 12.6 ÷ 4 = 3.14 m/s.',
@@ -274,7 +275,7 @@ function open(k){if(k>7)return finish();i=S.at=k;c=cases[k];const p=PARTS[k],R=S
   $('clock').innerHTML='0.00<small> s</small>';$('watch').hidden=$('fine').hidden=!!p.given;
   $('note').hidden=false;$('note').innerHTML=p.given?'This is the real motion. Watch how quickly it goes round.':p.dirq?'The ball starts on the +y axis.':c.fast?`Slow motion, about ${Math.round(2.6/c.T)} times slower than real life. The stopwatch is slowed by the same amount. Its reading is the <b>real</b> time.`:MARK;
   $('note').style.paddingTop=p.given?'12px':'';
-  $('steps').innerHTML=p.steps.length?'<h2>What to do</h2><ol>'+p.steps.map(s=>`<li>${txt(s)}</li>`).join('')+'</ol>':'';
+  $('steps').innerHTML=p.steps.length?'<h2>What to do</h2><ol>'+p.steps.map(s=>`<li>${txt(s)}</li>`).join('')+'</ol>':'';if(p.formula)$('steps').innerHTML+=`<div class="formula"><h2>Formula</h2><p>${p.formula}</p></div>`;
   const f=(id,l,m='decimal')=>`<label>${l}<input id="${id}" inputmode="${m}" value="${esc(R[id]||'')}" ${R.done?'readonly':''}></label>`;
   $('form').innerHTML=(p.calc?`<div class="row">${p.radius?f('f_r','Radius (m)'):''}${f('f_n','Turns counted','numeric')}${f('f_t','Time (s)')}</div>`:'')+
     `<label class="ans">${p.ask}<input id="f_a" inputmode="decimal" value="${esc(R.f_a||'')}" ${R.done?'readonly':''}><span>${c.unit}</span></label>`+(R.done?'':'<button class="main">Check my answer</button>');
@@ -296,7 +297,7 @@ function feedback(){const p=PARTS[i],R=S.res[i],b=$('say');b.hidden=!R.done&&!R.
       `<p>${p.solve(c)}</p><p>${p.why}</p><button type="button" class="main" id="next">${nx<0?'See my certificate':'Go to Part '+(nx+1)}</button>`;
     $('next').onclick=()=>open(nx<0?8:nx);return}
   const h=R.tries?p.hint.slice(0,R.tries):[];
-  b.innerHTML=`<h2>${R.fb.h}</h2><p>${R.fb.m}</p>`+h.map((s,k)=>`<p><b>Hint ${k+1}.</b> ${s}</p>`).join('')+(R.tries>=2&&p.calc?'<p>The stage now counts the turns for you.</p>':'')+(R.tries>=3?'<button type="button" id="sol">Show me the solution</button>':'');
+  b.innerHTML=`<h2>${R.fb.h}</h2><p>${R.fb.m}</p>`+h.map((s,k)=>`<p><b>Hint ${k+1}.</b> ${typeof s==='function'?s(esc(R.f_n),esc(R.f_t),esc(R.f_r)):s}</p>`).join('')+(R.tries>=2&&p.calc?'<p>The stage now counts the turns for you.</p>':'')+(R.tries>=3?'<button type="button" id="sol">Show me the solution</button>':'');
   if($('sol'))$('sol').onclick=()=>{R.done=R.guided=true;finishPart();store()};
   b.scrollIntoView({block:'nearest'})}
 const result=R=>R.guided?'Solved with help':R.tries===1?'First try':R.tries+' tries';
