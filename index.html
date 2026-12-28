@@ -306,7 +306,7 @@ const given=(R,k)=>R.guided?'Shown: '+sf(cases[k].ans)+' '+cases[k].unit:R.f_a+'
 const when=()=>`Completed ${new Date(S.end).toLocaleString('en-GB',{dateStyle:'medium',timeStyle:'short'})}`;
 const who=()=>`${S.name}, ${S.practice?'practice run':S.id}`;
 function finish(){show('end');nav();S.at=8;store();const first=S.res.filter(r=>r.tries===1&&!r.guided).length;
-  $('endh').textContent=`Well done, ${S.name}`;$('endp').textContent=`You finished all 8 parts${first?` and got ${first} right on the first try`:''}. ${S.practice?'This was a practice run.':'Save your certificate picture. Submit the certificate ONLY, in 1 PDF file.'}`;
+  $('endh').textContent=`Well done, ${S.name}`;$('endp').textContent=`You finished all 8 parts${first?` and got ${first} right on the first try`:''}. ${S.practice?'This was a practice run.':'Save your certificate picture. Submit the certificate ONLY in Google Classroom.'}`;
   $('cwho').textContent=who();$('cwhen').textContent=when();$('picbox').hidden=true;
   $('rows').innerHTML=S.res.map((R,k)=>`<tr><th>${k+1}. ${TOPICS[k]}</th><td>${esc(reads(R,k))}</td><td>${esc(given(R,k))}</td><td>${result(R)}</td></tr>`).join('')}
 $('save').onclick=()=>{const v=document.createElement('canvas');v.width=1400;v.height=1130;const x=v.getContext('2d'),F='Lexend,sans-serif';
