@@ -28,7 +28,7 @@ input[readonly]{background:#edf5f6}
 #bar b{flex:1;line-height:1.2}#bar small{display:block;font-weight:400;font-size:13px}#switch{padding:6px 12px;font-size:15px}
 #nav{display:flex;gap:4px;padding:8px 12px;background:var(--deep)}
 #nav button{flex:1;padding:0;min-height:44px;border:0;border-radius:6px;background:#ffffff1f;color:#fff;font-size:16px}
-#nav button.done{background:#9be3c3;color:#06402a}#nav button.on{background:#fff;color:var(--deep);font-weight:700}
+#nav button.t{flex:none;padding:0 9px;font-size:14px}#nav button.done{background:#9be3c3;color:#06402a}#nav button.on{background:#fff;color:var(--deep);font-weight:700}
 </style>
 <header id="bar"><b>Momentum and collision lab<small id="who">AGMC2263 Mechanics: Dynamics, Lab 4</small></b><button id="switch" hidden>Change student</button></header>
 <nav id="nav" aria-label="Lab parts" hidden></nav>
@@ -44,7 +44,7 @@ input[readonly]{background:#edf5f6}
 </style>
 <main id="welcome" hidden><div>
 <div><h1>Two gliders collide. What happens next?</h1>
-<p>Use conservation of linear momentum to work it out. There are six short parts. A wrong answer costs you nothing. The lab tells you what probably went wrong and you try again.</p>
+<p>Use conservation of linear momentum to work it out. Fill in your air track results first. Then there are six short parts. A wrong answer costs you nothing. The lab tells you what probably went wrong and you try again.</p>
 <form id="join" autocomplete="off">
 <label>Your name<input id="name" maxlength="60" required></label>
 <label>Student ID<input id="sid" maxlength="24" required autocapitalize="characters" spellcheck="false"></label>
@@ -82,6 +82,21 @@ details{border-top:2px solid var(--line);padding-top:10px}summary{cursor:pointer
 </main>
 
 <style>
+#track{max-width:900px;margin:auto;padding:20px 16px 48px;display:grid;gap:20px}
+#track p{margin-top:6px;max-width:66ch}
+.tt{table-layout:fixed}.tt caption{text-align:left;font-weight:700;font-size:18px;padding-bottom:6px}.tt thead th,.tt tbody th{font-size:14px;line-height:1.25;padding:6px 6px 6px 0;color:var(--ink);font-weight:500;vertical-align:middle}.tt th:first-child{padding-left:0;width:25%}.tt thead th+th{text-align:center;padding:6px 3px}.tt td{padding:4px 3px;text-align:center;vertical-align:middle}
+.tt select{appearance:none;-webkit-appearance:none;width:100%;height:46px;border:2px solid var(--stage);border-radius:8px;background:#fff;color:var(--ink);font:500 16px Lexend,system-ui,sans-serif;text-align:center;text-align-last:center;padding:0 2px;cursor:pointer}.tt select.set{background:#dcecef}
+#tsay{border-radius:12px;padding:16px;background:var(--try);display:grid;gap:8px}#tsay.ok{background:var(--okbg)}#tsay p{margin:0}
+#ctrack{padding:14px 16px 16px;display:grid;gap:18px;border-top:3px solid var(--stage)}#ctrack td{font-weight:500;font-size:14px;padding:8px 2px}
+</style>
+<main id="track" hidden>
+<div><h1>Air track results</h1><p>Choose what you saw in the experiment. Right is →. Left is ←. Your lecturer sees these tables on your certificate.</p></div>
+<div id="tables" style="display:grid;gap:28px"></div>
+<div id="tsay" role="status" hidden></div>
+<div class="acts"><button id="tcheck" class="main">Check my tables</button><button id="tnext"></button></div>
+</main>
+
+<style>
 #end{max-width:900px;margin:auto;padding:24px 16px 48px;display:grid;gap:18px}
 #cert{border:4px solid var(--stage);border-radius:14px;overflow:hidden}
 #cert header{background:var(--stage);color:#fff;padding:20px}#cert header p{margin-top:4px}
@@ -91,7 +106,8 @@ table{width:100%;border-collapse:collapse;font-size:15px}th,td{text-align:left;p
 <main id="end" hidden>
 <div><h1 id="endh"></h1><p id="endp" style="margin-top:8px"></p></div>
 <section id="cert"><header><h2>Momentum and collision lab: completion certificate</h2><p id="cwho"></p><p id="cwhen"></p></header>
-<table><thead><tr><th>Part</th><th>Your answer</th><th>Result</th></tr></thead><tbody id="rows"></tbody></table></section>
+<table><thead><tr><th>Part</th><th>Your answer</th><th>Result</th></tr></thead><tbody id="rows"></tbody></table><div id="ctrack"></div></section>
+<div id="tmiss" hidden><p>Your air track tables are not complete. Your lecturer will see the empty boxes.</p><button id="tfill" style="margin-top:8px">Fill in the air track tables</button></div>
 <div class="acts"><button id="save" class="main">Make certificate picture</button><button id="again">Practise with new numbers</button></div>
 <div id="picbox" hidden><p>On a phone, press and hold the picture to save it. A screenshot also works.</p><a id="dl" download="Lab4 certificate.png" hidden>Download the picture</a><img id="pic" alt="Completion certificate"></div>
 </main>
@@ -258,11 +274,28 @@ function ctl(){$('go').textContent=sim.on?'Running':sim.ran?'Run again':i?'Run c
 const run=()=>{Object.assign(sim,{t:0,on:true});ctl()};$('go').onclick=run;
 
 /* ---- Screens ---- */
-const show=id=>{for(const k of['welcome','lab','end'])$(k).hidden=k!==id;$('nav').hidden=$('switch').hidden=id==='welcome';scrollTo(0,0)};
-function nav(){const all=S.res.every(r=>r.done),lab=!$('lab').hidden;$('nav').innerHTML=S.res.map((r,k)=>`<button data-k="${k}" class="${r.done?'done':''} ${k===i&&lab?'on':''}" aria-label="Part ${k+1}, ${TOPICS[k]}">${k+1}</button>`).join('')+(all?`<button data-k="6" class="${lab?'':'on'}">Finish</button>`:'')}
+const show=id=>{for(const k of['welcome','track','lab','end'])$(k).hidden=k!==id;$('nav').hidden=$('switch').hidden=id==='welcome';scrollTo(0,0)};
+function nav(){const all=S.res.every(r=>r.done),lab=!$('lab').hidden;$('nav').innerHTML=(S.practice?'':`<button data-k="-1" class="t ${left()?'':'done'} ${$('track').hidden?'':'on'}">Track</button>`)+S.res.map((r,k)=>`<button data-k="${k}" class="${r.done?'done':''} ${k===i&&lab?'on':''}" aria-label="Part ${k+1}, ${TOPICS[k]}">${k+1}</button>`).join('')+(all?`<button data-k="6" class="t ${$('end').hidden?'':'on'}">Finish</button>`:'')}
 $('nav').onclick=e=>{const b=e.target.closest('button');if(b)open(+b.dataset.k)};
 function info(){const P=PARTS[i],r=S.res[i];$('steps').innerHTML=(r.done?'':`<h2>What to do</h2><ol>${P.steps.map(s=>`<li>${s}</li>`).join('')}</ol>`)+`<h2>Numbers you need</h2><dl class="need">${P.need(c,r.seen||r.done).map(([a,b])=>`<div><dt>${a}</dt><dd>${b}</dd></div>`).join('')}</dl><div class="formula"><h2>Formula</h2><p>${P.formula}</p></div>`}
-function open(k){if(k>5)return finish();i=S.at=k;c=cases[k];const P=PARTS[k],r=S.res[k];show('lab');Object.assign(sim,{t:0,on:false,ran:false});
+/* ---- Air track tables (Tables 4.1 and 4.2 in the lab manual) ---- */
+const TT=[['e','Table 4.1: Elastic collision'],['i','Table 4.2: Inelastic collision']],CASES=['1. B at rest','2. Toward each other','3. Same direction'],COLS=['A before','B before','A after','B after','Apart or together?'];
+const track=()=>S.track=S.track||{e:CASES.map(()=>['','','','','']),i:CASES.map(()=>['','','','',''])};
+const left=()=>S.practice?0:[...track().e,...S.track.i].flat().filter(x=>!x).length;
+const grid=(k,name,cell)=>`<table class="tt"><caption>${name}</caption><thead><tr><th>Case</th>${CASES.map(x=>`<th>${x}</th>`).join('')}</tr></thead><tbody>${COLS.map((n,r)=>`<tr><th>${n}</th>${CASES.map((x,j)=>`<td>${cell(k,j,r,track()[k][j][r])}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+function look(k,j,[a,b,p,q,x]){const s=[['→','At rest','A moving right and B at rest'],['→','←','A moving right and B moving left'],['→','→','both gliders moving right']][j];
+  if(a!==s[0]||b!==s[1])return`This case starts with ${s[2]}. Check the "before" rows.`;
+  if(k==='i'){if(x==='Apart')return'The gliders came apart. Check that the Velcro joiners face each other. Repeat the run.';if(p!==q)return'The gliders stick together. Both must move the same way.';if(j!==1&&p!=='→')return'Think about the total momentum before the collision. Which way does it point?';return}
+  if(x==='Together')return'The gliders stuck together. Check that the spring bumper is between them. Repeat the run.';
+  const n={'←':-1,'At rest':0,'→':1};if(n[p]>n[q])return'The gliders cannot pass through each other. Check the "after" rows.';if(j!==1&&q!=='→')return'Glider A pushes B from the left. Look again at the direction of B after the collision.'}
+function tnext(){const n=S.res.findIndex(r=>!r.done);$('tnext').textContent=n<0?'See my certificate':'Go to Part '+(n+1);$('tnext').onclick=()=>open(n<0?6:n)}
+function openTrack(){S.at=-1;show('track');$('tsay').hidden=true;tnext();
+  $('tables').innerHTML=TT.map(([k,n])=>grid(k,n,(k,j,r,v)=>`<select data-c="${k}${j}${r}" class="${v?'set':''}" aria-label="${n}, case ${CASES[j]}, ${COLS[r]}"><option value="">?</option>${(r<4?['→','←','At rest']:['Apart','Together']).map(o=>`<option${o===v?' selected':''}>${o}</option>`).join('')}</select>`)).join('');nav();store()}
+$('tables').onchange=e=>{const[k,j,r]=e.target.dataset.c;track()[k][j][r]=e.target.value;e.target.className=e.target.value?'set':'';$('tsay').hidden=true;nav();store()};
+$('tcheck').onclick=()=>{const m=[],b=$('tsay'),n=left();for(const[k,name]of TT)track()[k].forEach((c,j)=>{const t=c.every(x=>x)&&look(k,j,c);if(t)m.push(`<p><b>${name.slice(0,9)}, case ${j+1}.</b> ${t}</p>`)});
+  b.className=m.length||n?'':'ok';b.innerHTML=m.length||n?`<h2>${m.length?'Look at these again':'Not finished yet'}</h2>${m.join('')}${m.length?'<p>If you really saw this, keep your result and explain it in your report.</p>':''}${n?`<p>${n===1?'1 box is':n+' boxes are'} still empty. You can come back later.</p>`:''}`:'<h2>Your tables are complete</h2><p>Elastic: the gliders bounce apart. Inelastic: they stick together and share one velocity. Now calculate the momentum.</p>';b.hidden=false;b.scrollIntoView({block:'nearest'})};
+$('tfill').onclick=()=>open(-1);
+function open(k){if(k<0)return openTrack();if(k>5)return finish();i=S.at=k;c=cases[k];const P=PARTS[k],r=S.res[k];show('lab');Object.assign(sim,{t:0,on:false,ran:false});
   $('title').textContent=`Part ${k+1}. ${P.t}`;$('idea').innerHTML=P.idea;$('sim').setAttribute('aria-label','Two gliders on an air track with momentum bars');info();
   $('form').innerHTML=P.f.map(([k,l,u,d])=>`<fieldset><legend>${l}</legend><div class="ans"><input id="f_${k}" aria-label="${l.replace(/<[^>]+>/g,'')}" inputmode="decimal" value="${esc(r.v[k]||'')}" ${r.done?'readonly':''}><span>${u}</span></div>${d?`<div class="dir">${[[-1,'← Left (−)'],[1,'→ Right (+)']].map(([s,n])=>`<button type="button" data-f="${k}" data-s="${s}" aria-pressed="${r.d[k]===s}" ${r.done?'disabled':''}>${n}</button>`).join('')}</div>`:''}</fieldset>`).join('')+(r.done?'':'<button class="main">Check my answer</button>');
   $('theory').innerHTML=P.th;$('more').open=false;feedback();ctl();nav();store()}
@@ -286,15 +319,18 @@ const result=r=>r.guided?'Solved with help':r.tries===1?'First try':r.tries+' tr
 const found=k=>{const F=PARTS[k].f,L=F.map(([f])=>{const r=S.res[k],n=k===0?{a:'A',b:'B',t:'total'}[f]:f==='m'?'mB':k===4?(f==='a'?'vA2':'vB2'):k===3?'vB2':'v',a=String(r.v[f]).replace(/^[-\u2212]/,'');return[n+' = '+a,f==='m'?'':' '+arrow(num(r.v[f])<0?-1:r.d[f])]}),u=F[0][2];return L.length>1?L.map(x=>x.join('')).join(', ')+` (${u})`:L[0][0]+' '+u+L[0][1]};
 const when=()=>`Completed ${new Date(S.end).toLocaleString('en-GB',{dateStyle:'medium',timeStyle:'short'})}`,who=()=>`${S.name}, ${S.practice?'practice run':S.id}`;
 function finish(){show('end');S.at=6;nav();store();$('endh').textContent=`Well done, ${S.name}`;$('endp').textContent='You used conservation of linear momentum in elastic and inelastic collisions. '+(S.practice?'This was a practice run.':'Save your certificate and submit it with your report.');
-  $('cwho').textContent=who();$('cwhen').textContent=when();$('picbox').hidden=true;$('rows').innerHTML=S.res.map((r,k)=>`<tr><th>${k+1}. ${TOPICS[k]}</th><td>${esc(found(k))}</td><td>${result(r)}</td></tr>`).join('')}
-$('save').onclick=()=>{const v=document.createElement('canvas');v.width=1400;v.height=960;const x=v.getContext('2d'),w=(t,a,b,f,col,mx)=>{x.font=f+' Lexend,sans-serif';x.fillStyle=col;x.fillText(t,a,b,mx)};
-  x.fillStyle='#fff';x.fillRect(0,0,1400,960);x.fillStyle='#0b5563';x.fillRect(0,0,1400,250);x.fillStyle='#ffc917';x.fillRect(0,250,1400,10);
+  $('cwho').textContent=who();$('cwhen').textContent=when();$('picbox').hidden=true;$('rows').innerHTML=S.res.map((r,k)=>`<tr><th>${k+1}. ${TOPICS[k]}</th><td>${esc(found(k))}</td><td>${result(r)}</td></tr>`).join('');
+  $('ctrack').hidden=!!S.practice;$('tmiss').hidden=!left();$('ctrack').innerHTML=S.practice?'':TT.map(([k,n])=>grid(k,n,(k,j,r,v)=>v||'-')).join('')}
+$('save').onclick=()=>{const v=document.createElement('canvas');const H=S.practice?960:1510;v.width=1400;v.height=H;const x=v.getContext('2d'),w=(t,a,b,f,col,mx)=>{x.font=f+' Lexend,sans-serif';x.fillStyle=col;x.fillText(t,a,b,mx)};
+  x.fillStyle='#fff';x.fillRect(0,0,1400,H);x.fillStyle='#0b5563';x.fillRect(0,0,1400,250);x.fillStyle='#ffc917';x.fillRect(0,250,1400,10);
   w('Momentum and collision lab: completion certificate',50,80,'700 46px','#fff',1300);w(who(),50,150,'500 40px','#fff',1300);w(when(),50,205,'400 28px','#fff');
   const X=[50,470,1130];['Part','Your answer','Result'].forEach((t,k)=>w(t,X[k],315,'500 26px','#456068'));
   S.res.forEach((r,k)=>{const y=390+k*82;x.fillStyle='#c4d8dc';x.fillRect(50,y-48,1300,2);[`${k+1}. ${TOPICS[k]}`,found(k),result(r)].forEach((t,j)=>w(t,X[j],y,(j?'400':'500')+' 28px','#08262d',[400,640,220][j]))});
-  w('AGMC2263 Mechanics: Dynamics, Lab 4',50,910,'400 26px','#456068');
+  if(!S.practice)TT.forEach(([k,n],q)=>{const y=900+q*285,Z=[50,390,570,750,930,1110];w(n,50,y,'700 30px','#0b5563');['Case',...COLS].forEach((t,j)=>w(t,Z[j],y+48,'500 24px','#456068',240));
+    track()[k].forEach((c,j)=>{const z=y+100+j*56;x.fillStyle='#c4d8dc';x.fillRect(50,z-37,1300,2);[CASES[j],...c].forEach((t,m)=>w(t||'-',Z[m],z,(m?'400':'500')+' 27px','#08262d',m?170:330))})});
+  w('AGMC2263 Mechanics: Dynamics, Lab 4',50,H-50,'400 26px','#456068');
   const u=v.toDataURL('image/png');$('pic').src=$('dl').href=u;$('dl').hidden=self!==top;$('picbox').hidden=false;$('picbox').scrollIntoView()};
-function begin(key,name,id,practice){cases=makeCases(practice?key:id);S=load().runs?.[key]||{key,name,id,practice,at:0,res:cases.map(()=>({tries:0,v:{},d:{}}))};S.name=name;$('who').textContent=who();open(S.at)}
+function begin(key,name,id,practice){cases=makeCases(practice?key:id);S=load().runs?.[key]||{key,name,id,practice,at:practice?0:-1,res:cases.map(()=>({tries:0,v:{},d:{}}))};S.name=name;$('who').textContent=who();open(S.at)}
 $('join').onsubmit=e=>{e.preventDefault();const id=cleanId($('sid').value),n=$('name').value.trim();if(!n||id.length<3){$('joinmsg').textContent='Please enter your name and your full student ID.';return}begin(id,n,id)};
 $('again').onclick=()=>begin('practice'+Date.now(),S.name,S.id,true);
 $('switch').onclick=()=>{store();S=null;store();$('who').textContent='AGMC2263 Mechanics: Dynamics, Lab 4';show('welcome')};
