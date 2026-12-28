@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Momentum and collision lab</title>
+<meta name="claude:search" content="An interactive physics lab on conservation of linear momentum for phones and computers. Two gliders collide on an air track. Students calculate momentum and final velocities for elastic and inelastic collisions, then find the mass of a mystery glider. Wrong answers get an explanation. It ends with a completion certificate. Teal stage with yellow and coral gliders.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230b5563'/%3E%3Crect x='4' y='12' width='11' height='9' rx='2' fill='%23ffc917'/%3E%3Crect x='17' y='12' width='11' height='9' rx='2' fill='%23ff9a76'/%3E%3Cpath d='M3 24h26' stroke='white' stroke-width='2'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;700&display=swap">
+<style>
+:root{color-scheme:light;--stage:#0b5563;--deep:#063640;--sun:#ffc917;--ink:#08262d;--soft:#456068;--line:#c4d8dc;--ok:#08704a;--okbg:#dcf5e9;--try:#fff1c4}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#fff;color:var(--ink);font:400 17px/1.55 Lexend,system-ui,sans-serif;overflow-x:clip}
+h1,h2,p,dl,dd{margin:0}h1{font-size:clamp(25px,5vw,36px);line-height:1.12;font-weight:700}h2{font-size:20px;line-height:1.25}
+sub{font-size:.68em;line-height:0}
+button,input{font:inherit;color:inherit}
+button{min-height:48px;padding:8px 18px;border:2px solid var(--stage);border-radius:10px;background:#fff;color:var(--stage);font-weight:500;cursor:pointer;touch-action:manipulation}
+button.main{background:var(--sun);border-color:var(--sun);color:var(--ink);font-weight:700}
+button:disabled{opacity:.4;cursor:default}
+:focus-visible{outline:3px solid #d1361b;outline-offset:2px}
+input{width:100%;height:52px;border:3px solid var(--stage);border-radius:8px;padding:0 12px;font-size:20px;background:#fff}
+input[readonly]{background:#edf5f6}
+[hidden]{display:none!important}
+.fr{display:inline-block;text-align:center;vertical-align:middle;line-height:1.35;margin:0 3px}.fr>i{font-style:normal;display:block;padding:0 6px}.fr>i:first-child{border-bottom:2px solid}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+
+<style>
+#bar{background:var(--sun);display:flex;align-items:center;gap:12px;padding:8px 16px;min-height:56px}
+#bar b{flex:1;line-height:1.2}#bar small{display:block;font-weight:400;font-size:13px}#switch{padding:6px 12px;font-size:15px}
+#nav{display:flex;gap:4px;padding:8px 12px;background:var(--deep)}
+#nav button{flex:1;padding:0;min-height:44px;border:0;border-radius:6px;background:#ffffff1f;color:#fff;font-size:16px}
+#nav button.done{background:#9be3c3;color:#06402a}#nav button.on{background:#fff;color:var(--deep);font-weight:700}
+</style>
+<header id="bar"><b>Momentum and collision lab<small id="who">AGMC2263 Mechanics: Dynamics, Lab 4</small></b><button id="switch" hidden>Change student</button></header>
+<nav id="nav" aria-label="Lab parts" hidden></nav>
+
+<style>
+#welcome{background:var(--stage);color:#fff}
+#welcome>div{max-width:1120px;margin:auto;padding:28px 16px 40px;display:grid;gap:24px;grid-template-columns:minmax(0,1fr)}
+#welcome h1{font-size:clamp(34px,7vw,52px)}#welcome p{max-width:56ch;margin-top:12px}
+#hero{width:100%;height:min(62vw,340px);display:block}
+#join{background:#fff;color:var(--ink);border-radius:14px;padding:20px;display:grid;gap:14px;margin-top:20px}
+#join label{font-size:15px;font-weight:500}#join p{font-size:15px;color:var(--soft);margin:0}
+@media(min-width:820px){#welcome>div{grid-template-columns:1fr 1fr;align-items:center;min-height:calc(100vh - 60px)}}
+</style>
+<main id="welcome" hidden><div>
+<div><h1>Two gliders collide. What happens next?</h1>
+<p>Use conservation of linear momentum to work it out. There are six short parts. A wrong answer costs you nothing. The lab tells you what probably went wrong and you try again.</p>
+<form id="join" autocomplete="off">
+<label>Your name<input id="name" maxlength="60" required></label>
+<label>Student ID<input id="sid" maxlength="24" required autocapitalize="characters" spellcheck="false"></label>
+<p id="joinmsg">Your ID sets your numbers. Your friend will have different ones. Progress is saved on this device only.</p>
+<button class="main">Start the lab</button></form></div>
+<canvas id="hero" aria-hidden="true"></canvas>
+</div></main>
+
+<style>
+#lab{max-width:1180px;margin:auto;display:grid;grid-template-columns:minmax(0,1fr)}
+#goal{padding:16px 16px 14px}#goal p{margin-top:6px;max-width:62ch}
+#stage{background:var(--stage);color:#fff}
+#sim{display:block;width:100%;height:clamp(300px,42vh,400px)}
+#ctl{display:flex;align-items:center;gap:12px;padding:10px 16px;background:var(--deep)}#note{flex:1;font-size:15px;line-height:1.35;color:#d8eef2}
+#go{min-width:138px;min-height:56px}
+#work{padding:20px 16px 48px;display:grid;gap:16px;align-content:start}
+#work ol{margin:6px 0 0;padding-left:1.3em}#work li{margin:4px 0}
+.need{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0 0}.need div{background:#edf5f6;border-radius:8px;padding:8px 12px}.need dt{font-size:15px}.need dd{font-size:19px;font-weight:700;line-height:1.3}
+.formula{margin-top:14px;border:2px solid var(--stage);border-radius:10px;padding:10px 14px}.formula h2{font-size:16px}.formula p{font-size:clamp(16px,4.4vw,19px);line-height:1.9}
+#steps h2:not(:first-child){margin-top:14px}
+#form{display:grid;gap:16px}fieldset{border:0;margin:0;padding:0;display:grid;gap:8px}legend{font-weight:500;padding:0}
+.ans{position:relative}.ans span{position:absolute;right:14px;top:14px;color:var(--soft);font-size:17px;line-height:24px}.ans input{padding-right:88px}
+.dir{display:grid;grid-template-columns:1fr 1fr;gap:8px}.dir button{padding:6px;font-size:16px}.dir button[aria-pressed=true]{background:var(--stage);color:#fff;opacity:1}
+#say{border-radius:12px;padding:16px;background:var(--try);display:grid;gap:10px}#say.ok{background:var(--okbg)}#say h2{font-size:19px}#say.ok h2{color:var(--ok)}
+.sol{line-height:2}.sol b,.nw{white-space:nowrap}
+details{border-top:2px solid var(--line);padding-top:10px}summary{cursor:pointer;font-weight:500;min-height:44px;display:flex;align-items:center}summary::before{content:"+";font-weight:700;margin-right:10px;color:var(--stage)}details[open] summary::before{content:"\2212"}
+@media(min-width:900px){#lab{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);grid-template-rows:auto 1fr;column-gap:28px;padding:20px 16px}#goal{grid-column:2;padding:0}#stage{grid-column:1;grid-row:1/3;align-self:start;position:sticky;top:16px;border-radius:14px;overflow:hidden}#sim{height:min(60vh,460px)}#work{grid-column:2;padding:16px 0 40px}}
+</style>
+<main id="lab" hidden>
+<section id="goal"><h1 id="title"></h1><p id="idea"></p></section>
+<section id="stage" aria-label="Simulation"><canvas id="sim" role="img"></canvas>
+<div id="ctl"><p id="note"></p><button id="go" class="main"></button></div></section>
+<section id="work"><div id="steps"></div><form id="form" autocomplete="off"></form><div id="say" role="status" hidden></div>
+<details id="more"><summary>Help me understand this idea</summary><p id="theory"></p></details></section>
+</main>
+
+<style>
+#end{max-width:900px;margin:auto;padding:24px 16px 48px;display:grid;gap:18px}
+#cert{border:4px solid var(--stage);border-radius:14px;overflow:hidden}
+#cert header{background:var(--stage);color:#fff;padding:20px}#cert header p{margin-top:4px}
+table{width:100%;border-collapse:collapse;font-size:15px}th,td{text-align:left;padding:10px 8px;border-top:1px solid var(--line);vertical-align:top}thead th{border:0;color:var(--soft);font-weight:500}th:first-child,td:first-child{padding-left:16px}
+#pic{width:100%;border:1px solid var(--line)}.acts{display:flex;flex-wrap:wrap;gap:10px}#dl{display:inline-flex;align-items:center;min-height:48px;color:var(--stage);font-weight:500}
+</style>
+<main id="end" hidden>
+<div><h1 id="endh"></h1><p id="endp" style="margin-top:8px"></p></div>
+<section id="cert"><header><h2>Momentum and collision lab: completion certificate</h2><p id="cwho"></p><p id="cwhen"></p></header>
+<table><thead><tr><th>Part</th><th>Your answer</th><th>Result</th></tr></thead><tbody id="rows"></tbody></table></section>
+<div class="acts"><button id="save" class="main">Make certificate picture</button><button id="again">Practise with new numbers</button></div>
+<div id="picbox" hidden><p>On a phone, press and hold the picture to save it. A screenshot also works.</p><a id="dl" download="Lab4 certificate.png" hidden>Download the picture</a><img id="pic" alt="Completion certificate"></div>
+</main>
+
+<script>{
+/* Question generator. The same student ID always gives the same numbers.
+   The Teacher Answer Key uses an identical copy of this block. Change both together. */
+const cleanId=s=>String(s).toUpperCase().replace(/[^A-Z0-9]/g,'');
+function rng(text){let h=2166136261;for(const c of text){h^=c.charCodeAt(0);h=Math.imul(h,16777619)}
+  return()=>{h=h+0x6D2B79F5|0;let t=Math.imul(h^h>>>15,1|h);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function makeCases(id){
+  const r=rng('AGMC2263-LAB4-'+cleanId(id));for(let i=0;i<5;i++)r();
+  const int=(a,b)=>a+Math.floor(r()*(b-a+1)),m=()=>int(4,10)/20,v=()=>int(6,14)/20,r3=x=>Math.round(x*1000)/1000;
+  const pick=(make,ok)=>{let c;do c=make();while(!ok(c));return c};
+  const total=c=>c.mA*c.vA1+c.mB*c.vB1,both=c=>({...c,v:total(c)/(c.mA+c.mB)});
+  const bounce=c=>({...c,vA2:(c.mA-c.mB)/(c.mA+c.mB)*c.vA1,vB2:2*c.mA/(c.mA+c.mB)*c.vA1});
+  const left=r()<.5,head=()=>({mA:m(),mB:m(),vA1:v(),vB1:-v()}),rest=()=>({mA:m(),mB:m(),vA1:v(),vB1:0});
+  const c1=pick(head,c=>Math.abs(total(c))>=.03&&c.mA!==c.mB);
+  const c2=both(pick(rest,c=>c.mA!==c.mB));
+  const c3=both(pick(head,c=>c.mA!==c.mB&&(left?-1:1)*total(c)/(c.mA+c.mB)>=.07));
+  const c4=bounce(pick(rest,c=>c.mB>=c.mA+.099));c4.vA2=r3(c4.vA2);c4.vB2=(c4.mA*c4.vA1-c4.mA*c4.vA2)/c4.mB;
+  const c5=bounce(pick(rest,c=>c.mA>=c.mB+.099));
+  const c6=both(pick(()=>({mA:m(),mB:int(18,54)/100,vA1:v(),vB1:0}),c=>Math.abs(c.mA-c.mB)>=.04));c6.v=r3(c6.v);
+  return[{...c1,type:'none'},{...c2,type:'in'},{...c3,type:'in'},{...c4,type:'el'},{...c5,type:'el'},{...c6,type:'in'}];
+}
+const TOPICS=['Linear momentum','Inelastic, B at rest','Inelastic, head-on','Elastic, one unknown','Elastic, two unknowns','Mystery glider'];
+const sf=(x,n=3)=>{if(!isFinite(x))return'?';const a=Math.abs(x),d=Math.max(0,n-1-Math.floor(Math.log10(a||1)));return x.toFixed(Math.min(d,4))};
+const arrow=x=>x>0?'→':x<0?'←':'';
+
+const $=i=>document.getElementById(i),TAU=2*Math.PI,KEY='momentum-lab-4';
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const frac=(a,b)=>`<span class="fr"><i>${a}</i><i>${b}</i></span>`;
+const near=(a,b,t=.03)=>Math.abs(a-b)<=Math.max(t*Math.abs(b),.0015);
+const num=s=>{const v=parseFloat(String(s).trim().replace(',','.').replace('\u2212','-'));return isFinite(v)?v:NaN};
+let mem={},S=null,cases=[],c=null,i=0;
+const load=()=>{try{return JSON.parse(localStorage.getItem(KEY))||mem}catch{return mem}};
+const store=()=>{mem={current:S&&S.key,runs:{...load().runs,...(S?{[S.key]:S}:{})}};try{localStorage.setItem(KEY,JSON.stringify(mem))}catch{}};
+
+/* ---- Symbols from the Chapter 4 notes ---- */
+const s_=(a,b)=>`${a}<sub>${b}</sub>`,mA=s_('m','A'),mB=s_('m','B'),A1=s_('v','A1'),B1=s_('v','B1'),A2=s_('v','A2'),B2=s_('v','B2');
+const VE='+ve → &nbsp;',nw=t=>`<span class="nw">${t}</span>`,BEFORE=nw(`${mA}${A1} + ${mB}${B1}`),FULL=`${VE}${BEFORE} ${nw(`= ${mA}${A2} + ${mB}${B2}`)}`,STICK=`${VE}${BEFORE} ${nw(`= (${mA} + ${mB})v`)}`,REST=`${VE}e = ${frac(`${B2} − ${A2}`,`${A1} − ${B1}`)}`;
+const k2=x=>x.toFixed(2),pos=(x,d=2)=>x===0?'(0)':`(${x<0?'−':''}${Math.abs(x).toFixed(d)})`;
+const vel=(x,d=2)=>x===0?'0 (at rest)':`${Math.abs(x).toFixed(d)} m/s ${arrow(x)}`;
+const ans=(x,u='m/s')=>`${sf(Math.abs(x))} ${u} ${arrow(x)}`;
+const lhs=c=>`${pos(c.mA)}${pos(c.vA1)} + ${pos(c.mB)}${pos(c.vB1)}`;
+const ptot=c=>c.mA*c.vA1+c.mB*c.vB1;
+const flip=(a,b)=>near(-a,b);
+const DIR={h:'The size is right',m:'Check the direction. Right (→) is positive. Left (←) is negative.'};
+const giv=c=>[[mA,k2(c.mA)+' kg'],[mB,k2(c.mB)+' kg'],[A1,vel(c.vA1)],[B1,vel(c.vB1)]];
+
+/* ---- The six parts ---- */
+const PARTS=[
+{t:'Find the linear momentum',idea:'Linear momentum is mass times velocity. Velocity has a direction, and momentum has one too.',
+ need:giv,formula:`Linear momentum = mv<br>${VE}Total = ${BEFORE}`,
+ steps:['Take right (→) as positive. Glider B moves left, and its velocity is negative.','Calculate the momentum of each glider.','Add them to find the total. Keep the signs.'],
+ f:[['a','Momentum of glider A','kg.m/s',1],['b','Momentum of glider B','kg.m/s',1],['t','Total momentum before collision','kg.m/s',1]],
+ check(c,v){const a=c.mA*c.vA1,b=c.mB*c.vB1;
+  for(const[x,y,n]of[[v.a,a,'A'],[v.b,b,'B']])if(!near(x,y)){if(flip(x,y))return{h:`The size for glider ${n} is right`,m:n==='B'?'Glider B moves left (←). The momentum is to the left too.':'Glider A moves right (→). The momentum is to the right too.'};
+   return{h:`Check glider ${n}`,m:near(Math.abs(x),Math.abs(y)*1000)?'You used grams. Use the mass in kilograms.':'Multiply the mass by the velocity of the same glider.'}}
+  if(!near(v.t,a+b))return near(Math.abs(v.t),a-b)?{h:'Both gliders are right',m:'You added the two sizes. The gliders move in opposite directions. Keep the minus sign for glider B.'}:flip(v.t,a+b)?DIR:{h:'Both gliders are right',m:'Now add the two momenta. The left one is negative.'}},
+ hint:c=>['Momentum points the same way as the velocity.',`Glider A: ${pos(c.mA)}${pos(c.vA1)}. Glider B: ${pos(c.mB)}${pos(c.vB1)}.`],
+ sol:c=>`Glider A: ${pos(c.mA)}${pos(c.vA1)} = <b>${ans(c.mA*c.vA1,'kg.m/s')}</b><br>Glider B: ${pos(c.mB)}${pos(c.vB1)} = −${sf(-c.mB*c.vB1)} = <b>${ans(c.mB*c.vB1,'kg.m/s')}</b><br>Total = <b>${ans(ptot(c),'kg.m/s')}</b>`,
+ fill:c=>({a:c.mA*c.vA1,b:c.mB*c.vB1,t:ptot(c)}),why:'Two moving gliders can have a small total. Opposite momenta partly cancel.',
+ th:'Suppose a 2 kg ball moves right at 3 m/s. The momentum is (2)(3) = 6 kg.m/s →. A 1 kg ball moves left at 4 m/s. The momentum is (1)(−4) = −4 kg.m/s. The total is 6 − 4 = 2 kg.m/s →.'},
+{t:'Inelastic collision, B at rest',idea:'The gliders have Velcro. They stick together and move with one common velocity v.',
+ need:giv,formula:STICK,steps:['Glider B is at rest. The velocity is zero.','Calculate the common velocity v.','Check your answer, then watch the collision.'],
+ f:[['v','Common velocity, v','m/s',1]],
+ check(c,x){const v=x.v,P=ptot(c),M=c.mA+c.mB;if(near(v,c.v))return;if(flip(v,c.v))return DIR;
+  for(const[a,m]of[[c.vA1,'That is the velocity of A before the collision. After it, the same momentum moves <b>both</b> gliders.'],[P,'That is the total momentum. Now divide it by the total mass.'],[P/c.mB,'You divided by the mass of B only. Both gliders move together. Divide by both masses.'],[c.vA1/2,'You shared the velocity equally. The masses are not equal. Use the formula.'],[M/P,'Your fraction is upside down. Divide the momentum by the mass.']])if(near(v,a))return{h:'Good start',m};
+  return{h:'Not yet',m:'Put the four given numbers into the formula first. Then solve for v.'}},
+ hint:c=>['The total momentum does not change. After the collision it is shared by both masses.',`${lhs(c)} = (${k2(c.mA)} + ${k2(c.mB)})v`],
+ sol:c=>`${lhs(c)} = (${k2(c.mA)} + ${k2(c.mB)})v<br>${sf(ptot(c))} = ${k2(c.mA+c.mB)}v<br>v = <b>${ans(c.v)}</b>`,
+ fill:c=>({v:c.v}),why:'More mass now moves with the same total momentum. The velocity must be smaller.',
+ th:'A 20 kg cart is at rest. A 5 kg package lands on it at 8 m/s and stays there. (20)(0) + (5)(8) = (20 + 5)v. The answer is v = 1.6 m/s →.'},
+{t:'Inelastic collision, head-on',idea:'Both gliders move toward each other. They have Velcro and stick together.',
+ need:giv,formula:STICK,steps:['Give the velocity to the left a minus sign.','Calculate the common velocity v.','The sign of v tells you the direction. Negative means left (←).'],
+ f:[['v','Common velocity, v','m/s',1]],
+ check(c,x){const v=x.v,P=ptot(c),M=c.mA+c.mB,W=(c.mA*c.vA1-c.mB*c.vB1);if(near(v,c.v))return;if(flip(v,c.v))return{h:'The size is right',m:'Look at the sign of the total momentum. The gliders move together in that direction.'};
+  for(const[a,m]of[[W/M,'You added both momenta as positive. Glider B moves left. Use a minus sign for its velocity.'],[P,'That is the total momentum. Now divide it by the total mass.'],[W,'Two things to fix. Glider B needs a minus sign. Then divide by the total mass.'],[c.vA1+c.vB1,'You combined the velocities. Combine the <b>momenta</b> (mv), then divide by the total mass.'],[(c.vA1+c.vB1)/2,'You took the average velocity. The masses are not equal. Use the formula.']])if(near(Math.abs(v),Math.abs(a)))return{h:'Good start',m};
+  return{h:'Not yet',m:'Put the four given numbers into the formula first. Check the sign of each velocity.'}},
+ hint:c=>['The glider with the larger momentum wins. The pair moves in that direction.',`${lhs(c)} = (${k2(c.mA)} + ${k2(c.mB)})v`],
+ sol:c=>`${lhs(c)} = (${k2(c.mA)} + ${k2(c.mB)})v<br>${ptot(c)<0?'−':''}${sf(Math.abs(ptot(c)))} = ${k2(c.mA+c.mB)}v<br>v = ${c.v<0?`−${sf(-c.v)} m/s = `:''}<b>${ans(c.v)}</b>`,
+ fill:c=>({v:c.v}),why:'The direction is decided by momentum. It is not decided by speed or mass on their own.',
+ th:'A 6000 kg bus moves right at 1.5 m/s. A 1400 kg car moves left at 1.2 m/s. They become entangled. (1400)(−1.2) + (6000)(1.5) = (1400 + 6000)v. The answer is v = 0.99 m/s →.'},
+{t:'Elastic collision, one unknown',idea:'The gliders have spring bumpers and bounce apart. A sensor measures glider A after the collision. Find the velocity of glider B.',
+ sensor:1,need:(c,seen)=>[...giv(c),[A2,seen?vel(c.vA2,3):'Run the collision']],formula:FULL,steps:['Press <b>Run collision</b>. The sensor shows the final velocity of glider A.','Glider A bounces back. Think about the sign.','Calculate the final velocity of glider B.'],
+ f:[['v',`Final velocity of B, ${B2}`,'m/s',1]],
+ check(c,x){const v=x.v,P=ptot(c),q=c.mA*c.vA2;if(near(v,c.vB2))return;if(flip(v,c.vB2))return DIR;
+  for(const[a,m]of[[(P+q)/c.mB,'Glider A moves <b>left</b> after the collision. Use a minus sign for its final velocity.'],[P/c.mB,'You left out glider A after the collision. It still has momentum.'],[P-q,'That is the final momentum of B. Now divide it by the mass of B.'],[P/(c.mA+c.mB),'You used the inelastic formula. These gliders do not stick together.'],[(P-q)/c.mA,'You divided by the mass of A. Divide by the mass of B.']])if(near(v,a))return{h:'Good start',m};
+  return{h:'Not yet',m:'Put all the known numbers into the formula first. Only one velocity is unknown.'}},
+ hint:c=>['The total momentum before equals the total after. Take away what glider A has after the collision.',`${lhs(c)} = ${pos(c.mA)}${pos(c.vA2,3)} + ${pos(c.mB)}${B2}`],
+ sol:c=>`${lhs(c)} = ${pos(c.mA)}${pos(c.vA2,3)} + ${pos(c.mB)}${B2}<br>${sf(ptot(c))} + ${sf(-c.mA*c.vA2)} = ${k2(c.mB)}${B2}<br>${B2} = <b>${ans(c.vB2)}</b>`,
+ fill:c=>({v:c.vB2}),why:'Glider A bounced back. Glider B gained more momentum than A had at the start, and the total stayed the same.',
+ th:'A projectile passes through a block and slows down. (0.2)(900) + (15)(0) = (0.2)(300) + (15)v. Only one velocity is unknown. The answer is v = 8 m/s →.'},
+{t:'Elastic collision, two unknowns',idea:'The gliders bounce apart in a perfectly elastic collision, e = 1. Find both final velocities.',
+ need:c=>[...giv(c),['e','1']],formula:`1. ${FULL}<br>2. ${REST}`,steps:[`Use equation 2 with e = 1. Write ${B2} in terms of ${A2}.`,'Put this into equation 1.',`Solve for ${A2}. Then find ${B2}.`],
+ f:[['a',`Final velocity of A, ${A2}`,'m/s',1],['b',`Final velocity of B, ${B2}`,'m/s',1]],
+ check(c,x){const{a,b}=x,P=ptot(c),okA=near(a,c.vA2),okB=near(b,c.vB2);if(okA&&okB)return;
+  if(near(a,c.vB2)&&near(b,c.vA2))return{h:'You have both numbers',m:'They are swapped. Glider B was hit from behind and must move faster than A.'};
+  if((okA||flip(a,c.vA2))&&(okB||flip(b,c.vB2)))return DIR;
+  if(okA)return{h:'Glider A is right',m:`Use equation 2 to find ${B2}. It is ${A1} plus ${A2}.`};if(okB)return{h:'Glider B is right',m:`Use equation 2 to find ${A2}. It is ${B2} minus ${A1}.`};
+  if(near(a,P/(c.mA+c.mB))&&near(b,a))return{h:'That is an inelastic collision',m:'These gliders do not stick together. They have two different final velocities.'};
+  const e=near(b-a,c.vA1),p=near(c.mA*a+c.mB*b,P);
+  if(e)return{h:'Equation 2 is satisfied',m:'Your two velocities do not conserve momentum yet. Check equation 1.'};if(p)return{h:'Momentum is conserved',m:'Your two velocities do not give e = 1 yet. Check equation 2.'};
+  return{h:'Not yet',m:'Start with equation 2. It gives a simple link between the two final velocities.'}},
+ hint:c=>[`From equation 2, 1 = ${frac(`${B2} − ${A2}`,`${pos(c.vA1)} − (0)`)}. This gives ${B2} = ${k2(c.vA1)} + ${A2}.`,`${lhs(c)} = ${pos(c.mA)}${A2} + ${pos(c.mB)}(${k2(c.vA1)} + ${A2})`],
+ sol:c=>`${B2} = ${k2(c.vA1)} + ${A2}<br>${lhs(c)} = ${pos(c.mA)}${A2} + ${pos(c.mB)}(${k2(c.vA1)} + ${A2})<br>${sf(ptot(c))} − ${sf(c.mB*c.vA1)} = ${k2(c.mA+c.mB)}${A2}<br>${A2} = <b>${ans(c.vA2)}</b><br>${B2} = ${k2(c.vA1)} + ${sf(c.vA2)} = <b>${ans(c.vB2)}</b>`,
+ fill:c=>({a:c.vA2,b:c.vB2}),why:'The heavy glider A keeps moving right. The lighter glider B moves away faster.',
+ th:'Block A (3 kg) moves right at 2 m/s and hits block B (2 kg) at rest. With e = 1, the second equation gives v<sub>B2</sub> = 2 + v<sub>A2</sub>. Then 6 = 3v<sub>A2</sub> + 2(2 + v<sub>A2</sub>). The answers are 0.4 m/s → and 2.4 m/s →.'},
+{t:'Find the mystery glider',idea:'You do not know the mass of glider B. The gliders have Velcro and stick together. Use the collision to find the mass.',
+ sensor:1,mystery:1,need:(c,seen)=>[[mA,k2(c.mA)+' kg'],[mB,'?'],[A1,vel(c.vA1)],[B1,vel(c.vB1)],['v',seen?vel(c.v,3):'Run the collision']],formula:STICK,
+ steps:['Press <b>Run collision</b>. The sensor shows the common velocity v.','Put the known numbers into the formula.',`Solve for ${mB}.`],
+ f:[['m',`Mass of glider B, ${mB}`,'kg']],
+ check(c,x){const m=x.m,P=ptot(c);if(near(m,c.mB,.04))return;
+  for(const[a,t]of[[P/c.v,'That is the mass of <b>both</b> gliders together. Take away the mass of A.'],[c.mB*1000,'Your method is right. That answer is in grams. Give it in kilograms.'],[c.mA*c.vA1/(c.vA1-c.v),'Check your last division. Divide by the common velocity v.'],[P-c.mA*c.v,'That is the momentum of B after the collision. Divide it by v.'],[P,'That is the total momentum. Divide it by v to get the total mass first.']])if(near(m,a,.02))return{h:'Good start',m:t};
+  return{h:'Not yet',m:'First find the total mass. Divide the total momentum by the common velocity v.'}},
+ hint:c=>['The total momentum divided by the common velocity gives the mass of both gliders.',`${pos(c.mA)}${pos(c.vA1)} + ${mB}(0) = (${k2(c.mA)} + ${mB})${pos(c.v,3)}`],
+ sol:c=>`${pos(c.mA)}${pos(c.vA1)} + ${mB}(0) = (${k2(c.mA)} + ${mB})${pos(c.v,3)}<br>${k2(c.mA)} + ${mB} = ${frac(sf(ptot(c),4),c.v.toFixed(3))} = ${sf(ptot(c)/c.v)}<br>${mB} = <b>${k2(c.mB)} kg</b>`,
+ fill:c=>({m:c.mB}),why:'You found a mass without a scale. You used only momentum.',
+ th:'A 2 kg cart moves at 3 m/s and sticks to another cart at rest. They move at 1 m/s. The total momentum is 6 kg.m/s. The total mass is 6 ÷ 1 = 6 kg. The other cart is 6 − 2 = 4 kg.'}];
+
+/* ---- Simulation ---- */
+const W=.3,LEN=2.2,TC=1,sim={t:0,on:false,ran:false};
+const gap=c=>W+(c.type==='in'?.03:.09);
+const last2=c=>c.type==='in'?[c.v,c.v]:[c.vA2||0,c.vB2||0];
+function tEnd(c){if(c.type==='none')return TC-.05;const[a,b]=last2(c),g=gap(c)/2,m=LEN/2-W/2-.02;let T=2;if(a<0)T=Math.min(T,(m-g)/-a);if(b>0)T=Math.min(T,(m-g)/b);if(c.type==='in'&&b<0)T=Math.min(T,(m-g)/-b);return TC+T}
+function where(c,t){const g=gap(c)/2,d=t-TC,[a,b]=last2(c),x=LEN/2;return d<0?[x-g+c.vA1*d,x+g+c.vB1*d]:[x-g+a*d,x+g+b*d]}
+function fit(cv){const w=cv.clientWidth,h=cv.clientHeight,d=Math.min(devicePixelRatio||1,3);if(cv.width!==Math.round(w*d)||cv.height!==Math.round(h*d)){cv.width=Math.round(w*d);cv.height=Math.round(h*d)}const x=cv.getContext('2d');x.setTransform(d,0,0,d,0,0);x.clearRect(0,0,w,h);x.lineCap=x.lineJoin='round';return[x,w,h]}
+const YA='#ffc917',CO='#ff9a76';
+function scene(cv,c,t,o){const[x,w,h]=fit(cv);if(!w)return;const k=w/LEN,ty=o.bare?h*.7:h*.56,font=(z,b=500)=>x.font=`${b} ${z}px Lexend,sans-serif`,after=t>=TC&&c.type!=='none',[pa,pb]=where(c,t),gw=W*k;
+  const text=(s,a,b,col='#fff',al='center')=>{x.fillStyle=col;x.textAlign=al;x.fillText(s,a,b)};
+  /* air track */
+  x.fillStyle='#d5e6ea';x.fillRect(0,ty,w,9);x.fillStyle='#8fb0b8';x.beginPath();x.moveTo(0,ty+9);x.lineTo(w,ty+9);x.lineTo(w-8,ty+18);x.lineTo(8,ty+18);x.fill();x.fillStyle='#0b5563';for(let a=8;a<w;a+=16){x.beginPath();x.arc(a,ty+4.5,1.5,0,TAU);x.fill()}
+  x.fillStyle='#fff';x.fillRect(0,ty-26,4,26);x.fillRect(w-4,ty-26,4,26);
+  [[pa,YA,'A',c.mA,1],[pb,CO,'B',c.mB,-1]].forEach(([p,col,n,m,s])=>{const cx=p*k,ht=36+m*26,y=ty-ht-1,ex=cx+s*gw/2;
+    if(c.type==='in'){x.fillStyle='#23383d';x.fillRect(s>0?ex:ex-.015*k,y+6,.015*k,ht-12)}
+    else{x.strokeStyle='#fff';x.lineWidth=2;x.beginPath();x.moveTo(ex,y+ht/2);const L=.045*k;for(let j=1;j<=5;j++)x.lineTo(ex+s*L*j/5,y+ht/2+(j%2?-5:5));x.stroke()}
+    x.fillStyle=col;x.beginPath();x.roundRect(cx-gw/2,y,gw,ht,5);x.fill();font(18,700);text(n,cx,y+ht/2+(o.bare?6:-1),'#08262d');
+    if(!o.bare){font(13);text(o.mystery&&n==='B'?'? kg':m.toFixed(2)+' kg',cx,y+ht/2+14,'#08262d')}});
+  if(o.bare)return;
+  /* velocity labels */
+  const tag=(p,v,y,s,col)=>{const cx=Math.max(48,Math.min(w-48,p*k));font(15,700);text(s,cx,y,col);if(v&&s.indexOf('?')<0){const L=14+Math.abs(v)*36,d=Math.sign(v),a=cx-d*L/2,b=cx+d*L/2;x.strokeStyle=x.fillStyle=col;x.lineWidth=3;x.beginPath();x.moveTo(a,y+10);x.lineTo(b-d*5,y+10);x.stroke();x.beginPath();x.moveTo(b+d*3,y+10);x.lineTo(b-d*6,y+5);x.lineTo(b-d*6,y+15);x.fill()}};
+  const V=(v,d)=>Math.abs(v).toFixed(d)+' m/s',yA=ty-70,yB=ty-100;
+  if(!after){tag(pa,c.vA1,yA,V(c.vA1,2),YA);tag(pb,c.vB1,yB,c.vB1?V(c.vB1,2):'at rest',CO)}
+  else if(c.type==='in')tag((pa+pb)/2,c.v,yA,o.know||o.mystery?'v = '+V(c.v,3):'v = ?','#fff');
+  else{tag(pa,c.vA2,yA,o.know||o.sensor?V(c.vA2,3):'?',YA);tag(pb,c.vB2,yB,o.know?V(c.vB2,3):'?',CO)}
+  font(15,700);text(after?'After collision':'Before collision',10,20,'#fff','left');
+  /* momentum bars */
+  const y0=ty+46,mid=w/2,big=Math.max(Math.abs(c.mA*c.vA1)+Math.abs(c.mB*c.vB1),Math.abs(c.mA*last2(c)[0]),Math.abs(c.mB*last2(c)[1])),sc=(w/2-84)/big,gapR=(h-y0-4)/2;
+  font(13);text('momentum (kg.m/s)',mid,y0-8,'#d8eef2');x.strokeStyle='#ffffff80';x.lineWidth=1;x.beginPath();x.moveTo(mid,y0-2);x.lineTo(mid,h-6);x.stroke();
+  const row=(y,n,a,b,show)=>{font(13);text(n,10,y+16,'#fff','left');if(!show){font(18,700);text('?',mid+16,y+18);return}
+    const bar=(v,yy,col,ht)=>{x.fillStyle=col;x.fillRect(Math.min(mid,mid+v*sc),yy,Math.max(2,Math.abs(v*sc)),ht)};bar(a,y,YA,8);b&&bar(b,y+10,CO,8);bar(a+b,y+20,'#fff',8);
+    if(o.know){font(13,700);const p=a+b;text(`${sf(Math.abs(p))} ${arrow(p)}`,w-10,y+28,'#fff','right')}};
+  row(y0,'Before',c.mA*c.vA1,c.mB*c.vB1,!o.mystery||o.know?(o.first?o.know:1):0);
+  if(o.first){if(o.know){font(13);text('White bar = total',10,y0+gapR+14,'#fff','left')}}else row(y0+gapR,'After',c.mA*last2(c)[0],c.mB*last2(c)[1],o.know&&after)}
+let last=0,ht=0;const HERO={mA:.35,mB:.25,vA1:.6,vB1:-.5,vA2:-.32,vB2:.78,type:'el'};
+function frame(now){const dt=Math.min((now-last)/1000,.1);last=now;
+  if(!$('welcome').hidden){ht=(ht+dt)%(tEnd(HERO)+.8);scene($('hero'),HERO,Math.min(ht,tEnd(HERO)),{bare:1})}
+  else if(S&&!$('lab').hidden){if(sim.on){sim.t+=dt;if(sim.t>=tEnd(c)){sim.t=tEnd(c);sim.on=false;sim.ran=true;if(PARTS[i].sensor&&!S.res[i].seen){S.res[i].seen=1;store();info()}ctl()}}draw()}
+  requestAnimationFrame(frame)}
+function draw(){const P=PARTS[i];scene($('sim'),c,sim.t,{know:S.res[i].done,sensor:P.sensor,mystery:P.mystery,first:i===0})}
+function ctl(){$('go').textContent=sim.on?'Running':sim.ran?'Run again':i?'Run collision':'Move gliders';$('go').disabled=sim.on;const d=S.res[i].done;
+  $('note').textContent=i===0?(d?'The white bar is the total momentum.':'Yellow is glider A. Coral is glider B.'):d?'The white bar is the total. It is the same before and after.':PARTS[i].sensor&&!S.res[i].seen?'Run the collision to get the sensor reading.':'The unknown values stay hidden until you solve them.'}
+const run=()=>{Object.assign(sim,{t:0,on:true});ctl()};$('go').onclick=run;
+
+/* ---- Screens ---- */
+const show=id=>{for(const k of['welcome','lab','end'])$(k).hidden=k!==id;$('nav').hidden=$('switch').hidden=id==='welcome';scrollTo(0,0)};
+function nav(){const all=S.res.every(r=>r.done),lab=!$('lab').hidden;$('nav').innerHTML=S.res.map((r,k)=>`<button data-k="${k}" class="${r.done?'done':''} ${k===i&&lab?'on':''}" aria-label="Part ${k+1}, ${TOPICS[k]}">${k+1}</button>`).join('')+(all?`<button data-k="6" class="${lab?'':'on'}">Finish</button>`:'')}
+$('nav').onclick=e=>{const b=e.target.closest('button');if(b)open(+b.dataset.k)};
+function info(){const P=PARTS[i],r=S.res[i];$('steps').innerHTML=(r.done?'':`<h2>What to do</h2><ol>${P.steps.map(s=>`<li>${s}</li>`).join('')}</ol>`)+`<h2>Numbers you need</h2><dl class="need">${P.need(c,r.seen||r.done).map(([a,b])=>`<div><dt>${a}</dt><dd>${b}</dd></div>`).join('')}</dl><div class="formula"><h2>Formula</h2><p>${P.formula}</p></div>`}
+function open(k){if(k>5)return finish();i=S.at=k;c=cases[k];const P=PARTS[k],r=S.res[k];show('lab');Object.assign(sim,{t:0,on:false,ran:false});
+  $('title').textContent=`Part ${k+1}. ${P.t}`;$('idea').innerHTML=P.idea;$('sim').setAttribute('aria-label','Two gliders on an air track with momentum bars');info();
+  $('form').innerHTML=P.f.map(([k,l,u,d])=>`<fieldset><legend>${l}</legend><div class="ans"><input id="f_${k}" aria-label="${l.replace(/<[^>]+>/g,'')}" inputmode="decimal" value="${esc(r.v[k]||'')}" ${r.done?'readonly':''}><span>${u}</span></div>${d?`<div class="dir">${[[-1,'← Left (−)'],[1,'→ Right (+)']].map(([s,n])=>`<button type="button" data-f="${k}" data-s="${s}" aria-pressed="${r.d[k]===s}" ${r.done?'disabled':''}>${n}</button>`).join('')}</div>`:''}</fieldset>`).join('')+(r.done?'':'<button class="main">Check my answer</button>');
+  $('theory').innerHTML=P.th;$('more').open=false;feedback();ctl();nav();store()}
+const draft=()=>{for(const e of $('form').querySelectorAll('input'))S.res[i].v[e.id.slice(2)]=e.value;store()};
+$('form').oninput=draft;
+$('form').onclick=e=>{const b=e.target.closest('[data-f]');if(!b)return;S.res[i].d[b.dataset.f]=+b.dataset.s;for(const x of $('form').querySelectorAll(`[data-f="${b.dataset.f}"]`))x.setAttribute('aria-pressed',x===b);store()};
+$('form').onsubmit=e=>{e.preventDefault();const P=PARTS[i],r=S.res[i];if(r.done)return;draft();
+  const stop=(h,m)=>{r.fb={h,m:m+' This does not count as a try.'};feedback();store()},v={};
+  if(P.sensor&&!r.seen)return stop('Run the collision first','You need the sensor reading.');
+  for(const[k,,,d]of P.f){const n=num($('f_'+k).value);if(!(Math.abs(n)>0))return stop('Fill in every box','Each box needs a number.');if(d&&n>0&&!r.d[k])return stop('Choose a direction','Tap Left or Right for each answer.');v[k]=n<0?n:d?n*r.d[k]:n}
+  document.activeElement.blur();r.tries++;const m=P.check(c,v);if(m){r.fb=m;feedback();store()}else{r.done=true;r.fb=null;done()}};
+function done(){if(S.res.every(r=>r.done)&&!S.end)S.end=Date.now();open(i);sim.t=tEnd(c);sim.ran=true;ctl();$('say').scrollIntoView({block:'center'})}
+function feedback(){const P=PARTS[i],r=S.res[i],b=$('say');b.hidden=!r.done&&!r.fb;b.className=r.done&&!r.guided?'ok':'';if(b.hidden)return;
+  if(r.done){const n=S.res.findIndex(x=>!x.done);
+    b.innerHTML=`<h2>${r.guided?'Here is how it works':r.tries===1?'Correct, first try':'Correct. You worked it out'}</h2><p class="sol">${P.sol(c)}</p><p>${P.why}</p>${i?'<button type="button" id="see">Watch the collision</button>':''}<button type="button" class="main" id="next">${n<0?'See my certificate':'Go to Part '+(n+1)}</button>`;
+    $('next').onclick=()=>open(n<0?6:n);if(i)$('see').onclick=()=>{$('stage').scrollIntoView({block:'start'});run()};return}
+  b.innerHTML=`<h2>${r.fb.h}</h2><p>${r.fb.m}</p>`+P.hint(c).slice(0,r.tries).map((s,k)=>`<p class="${k?'sol':''}"><b>Hint ${k+1}.</b> ${s}</p>`).join('')+(r.tries>=3?'<button type="button" id="sol">Show me the solution</button>':'');
+  if($('sol'))$('sol').onclick=()=>{const f=P.fill(c);for(const k in f){r.v[k]=sf(Math.abs(f[k]));if(k!=='m')r.d[k]=Math.sign(f[k])}r.done=r.guided=true;r.fb=null;done()};
+  b.scrollIntoView({block:'nearest'})}
+const result=r=>r.guided?'Solved with help':r.tries===1?'First try':r.tries+' tries';
+const found=k=>{const F=PARTS[k].f,L=F.map(([f])=>{const r=S.res[k],n=k===0?{a:'A',b:'B',t:'total'}[f]:f==='m'?'mB':k===4?(f==='a'?'vA2':'vB2'):k===3?'vB2':'v',a=String(r.v[f]).replace(/^[-\u2212]/,'');return[n+' = '+a,f==='m'?'':' '+arrow(num(r.v[f])<0?-1:r.d[f])]}),u=F[0][2];return L.length>1?L.map(x=>x.join('')).join(', ')+` (${u})`:L[0][0]+' '+u+L[0][1]};
+const when=()=>`Completed ${new Date(S.end).toLocaleString('en-GB',{dateStyle:'medium',timeStyle:'short'})}`,who=()=>`${S.name}, ${S.practice?'practice run':S.id}`;
+function finish(){show('end');S.at=6;nav();store();$('endh').textContent=`Well done, ${S.name}`;$('endp').textContent='You used conservation of linear momentum in elastic and inelastic collisions. '+(S.practice?'This was a practice run.':'Save your certificate and submit it with your report.');
+  $('cwho').textContent=who();$('cwhen').textContent=when();$('picbox').hidden=true;$('rows').innerHTML=S.res.map((r,k)=>`<tr><th>${k+1}. ${TOPICS[k]}</th><td>${esc(found(k))}</td><td>${result(r)}</td></tr>`).join('')}
+$('save').onclick=()=>{const v=document.createElement('canvas');v.width=1400;v.height=960;const x=v.getContext('2d'),w=(t,a,b,f,col,mx)=>{x.font=f+' Lexend,sans-serif';x.fillStyle=col;x.fillText(t,a,b,mx)};
+  x.fillStyle='#fff';x.fillRect(0,0,1400,960);x.fillStyle='#0b5563';x.fillRect(0,0,1400,250);x.fillStyle='#ffc917';x.fillRect(0,250,1400,10);
+  w('Momentum and collision lab: completion certificate',50,80,'700 46px','#fff',1300);w(who(),50,150,'500 40px','#fff',1300);w(when(),50,205,'400 28px','#fff');
+  const X=[50,470,1130];['Part','Your answer','Result'].forEach((t,k)=>w(t,X[k],315,'500 26px','#456068'));
+  S.res.forEach((r,k)=>{const y=390+k*82;x.fillStyle='#c4d8dc';x.fillRect(50,y-48,1300,2);[`${k+1}. ${TOPICS[k]}`,found(k),result(r)].forEach((t,j)=>w(t,X[j],y,(j?'400':'500')+' 28px','#08262d',[400,640,220][j]))});
+  w('AGMC2263 Mechanics: Dynamics, Lab 4',50,910,'400 26px','#456068');
+  const u=v.toDataURL('image/png');$('pic').src=$('dl').href=u;$('dl').hidden=self!==top;$('picbox').hidden=false;$('picbox').scrollIntoView()};
+function begin(key,name,id,practice){cases=makeCases(practice?key:id);S=load().runs?.[key]||{key,name,id,practice,at:0,res:cases.map(()=>({tries:0,v:{},d:{}}))};S.name=name;$('who').textContent=who();open(S.at)}
+$('join').onsubmit=e=>{e.preventDefault();const id=cleanId($('sid').value),n=$('name').value.trim();if(!n||id.length<3){$('joinmsg').textContent='Please enter your name and your full student ID.';return}begin(id,n,id)};
+$('again').onclick=()=>begin('practice'+Date.now(),S.name,S.id,true);
+$('switch').onclick=()=>{store();S=null;store();$('who').textContent='AGMC2263 Mechanics: Dynamics, Lab 4';show('welcome')};
+const L=load(),cur=L.current&&L.runs?.[L.current];if(cur)begin(cur.key,cur.name,cur.id,cur.practice);else show('welcome');
+requestAnimationFrame(t=>{last=t;frame(t)});
+}</script></body></html>
