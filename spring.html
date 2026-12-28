@@ -312,7 +312,7 @@ const found=a=>[()=>`Equilibrium ${R(0,0).v.e} cm, amplitude ${R(0,0).v.a} cm, p
 const when=()=>`Completed ${new Date(S.end).toLocaleString('en-GB',{dateStyle:'medium',timeStyle:'short'})}`;
 const who=()=>`${S.name}, ${S.practice?'practice run':S.id}`;
 function finish(){show('end');S.at=5;nav();store();
-  $('endh').textContent=`Well done, ${S.name}`;$('endp').textContent='You found the rule for a mass on a spring and used it to weigh a mystery mass. '+(S.practice?'This was a practice run.':'Save your certificate and submit it with your report.');
+  $('endh').textContent=`Well done, ${S.name}`;$('endp').textContent='You found the rule for a mass on a spring and used it to weigh a mystery mass. '+(S.practice?'This was a practice run.':'Save your certificate picture. Submit the certificate ONLY, in 1 PDF file.');
   $('cwho').textContent=who();$('cwhen').textContent=when();$('picbox').hidden=true;
   $('rows').innerHTML=LAB.map((t,a)=>`<tr><th>${a+1}. ${t}</th><td>${esc(found(a))}</td><td>${result(a)}</td></tr>`).join('');
   $('data').innerHTML=MASSES.map((m,k)=>`<tr><td>${m}</td><td>${esc(R(2,k).v.T)}</td><td>${sf(1/val(2,k,'T'))}</td></tr>`).join('')}
